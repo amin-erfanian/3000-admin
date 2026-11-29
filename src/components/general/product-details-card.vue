@@ -85,6 +85,29 @@
           </div>
 
           <div class="product-details-card__field">
+            <span class="product-details-card__label">
+              ابعاد به همراه بسته‌بندی (سانتی متر)
+            </span>
+            <span class="product-details-card__value">
+              {{ packagedDimensionsText }}
+            </span>
+          </div>
+
+          <div class="product-details-card__field">
+            <span class="product-details-card__label">مدل کالا</span>
+            <span class="product-details-card__value">
+              {{ normalizeValue(product.model) }}
+            </span>
+          </div>
+
+          <div class="product-details-card__field">
+            <span class="product-details-card__label">مبدا کالا</span>
+            <span class="product-details-card__value">
+              {{ normalizeValue(PRODUCT_ORIGIN_LABELS[product.origin]) }}
+            </span>
+          </div>
+
+          <div class="product-details-card__field">
             <span class="product-details-card__label">اصالت کالا</span>
             <span class="product-details-card__value">
               {{ product.properties?.isFake ? 'غیراصل' : 'اصل' }}
@@ -95,6 +118,15 @@
             <span class="product-details-card__label">وزن (گرم)</span>
             <span class="product-details-card__value">{{
               normalizeValue(product.weight)
+            }}</span>
+          </div>
+
+          <div class="product-details-card__field">
+            <span class="product-details-card__label">
+              وزن به همراه بسته‌بندی (گرم)
+            </span>
+            <span class="product-details-card__value">{{
+              normalizeValue(product.packagedWeight)
             }}</span>
           </div>
         </div>
@@ -152,6 +184,7 @@
   import ProductStatusBadge from '@/components/general/product-status-badge.vue';
   import ProductMediaSlider from '@/components/general/product-media-slider.vue';
   import ReferencePriceModal from '@/components/general/reference-price-modal.vue';
+  import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
 
   const props = defineProps({
     product: {
@@ -176,21 +209,20 @@
     return value;
   };
 
-  const dimensionsText = computed(() => {
-    const length = props.product.dimensions?.length;
-    const width = props.product.dimensions?.width;
-    const height = props.product.dimensions?.height;
+  // `${length} (طول) × ${width} (عرض) × ${height} (ارتفاع)`, or '—' when any is missing
+  const formatDimensions = ({ length, width, height } = {}) =>
+    [length, width, height].every(
+      (value) => value !== null && value !== undefined,
+    )
+      ? `${length} (طول) × ${width} (عرض) × ${height} (ارتفاع)`
+      : '—';
 
-    if (
-      [length, width, height].every(
-        (value) => value !== null && value !== undefined,
-      )
-    ) {
-      return `${length} (طول) × ${width} (عرض) × ${height} (ارتفاع)`;
-    }
-
-    return '—';
-  });
+  const dimensionsText = computed(() =>
+    formatDimensions(props.product.dimensions),
+  );
+  const packagedDimensionsText = computed(() =>
+    formatDimensions(props.product.packagedDimensions),
+  );
 
   const imageMedia = computed(() => {
     const mainImage = props.product.images?.main;

@@ -275,6 +275,7 @@
   import ReferencePriceModal from '@/components/general/reference-price-modal.vue';
   import RejectToggle from '@/components/general/reject-toggle.vue';
   import ConfirmationModal from '@/components/general/confirmation-modal.vue';
+  import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
 
   const route = useRoute();
   const router = useRouter();
@@ -366,6 +367,12 @@
           { property: 'titleEn', label: 'عنوان انگلیسی', value: p.titleEn },
           { property: 'code', label: 'کد کالا', value: p.code },
           { property: 'pid', label: 'شناسه کالا', value: p.pid },
+          { property: 'model', label: 'مدل کالا', value: p.model },
+          {
+            property: 'origin',
+            label: 'مبدا کالا',
+            value: PRODUCT_ORIGIN_LABELS[p.origin],
+          },
           { property: 'slug', label: 'اسلاگ', value: p.slug },
           {
             property: 'referencePrice',
@@ -464,7 +471,27 @@
             label: 'ارتفاع (سانتی متر)',
             value: p.dimensions?.height,
           },
+          {
+            property: 'packagedDimensions.length',
+            label: 'طول به همراه بسته‌بندی (سانتی متر)',
+            value: p.packagedDimensions?.length,
+          },
+          {
+            property: 'packagedDimensions.width',
+            label: 'عرض به همراه بسته‌بندی (سانتی متر)',
+            value: p.packagedDimensions?.width,
+          },
+          {
+            property: 'packagedDimensions.height',
+            label: 'ارتفاع به همراه بسته‌بندی (سانتی متر)',
+            value: p.packagedDimensions?.height,
+          },
           { property: 'weight', label: 'وزن (گرم)', value: p.weight },
+          {
+            property: 'packagedWeight',
+            label: 'وزن به همراه بسته‌بندی (گرم)',
+            value: p.packagedWeight,
+          },
         ],
       },
     ];
