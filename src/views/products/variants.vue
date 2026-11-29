@@ -367,6 +367,7 @@
     const shipment = variant.shipmentMethods ?? {};
 
     return [
+      { label: 'شناسه تنوع', value: normalizeValue(variant.code) },
       { label: 'کد فروشنده', value: normalizeValue(variant.seller?.code) },
       { label: 'تلفن فروشنده', value: normalizeValue(variant.seller?.phone) },
       { label: 'قیمت (ریال)', value: formatPrice(variant.price) },
