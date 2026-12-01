@@ -18,7 +18,7 @@
         :dir="direction"
         :autocomplete="autocomplete"
         v-bind="$attrs"
-        :value="props.modelValue"
+        :value="displayValue"
         @input="handleInput"
       />
       <slot name="append">
@@ -109,6 +109,11 @@
       type: Boolean,
       default: false,
     },
+    // With isNumber: show thousands separators; the model value stays plain digits
+    useSeparator: {
+      type: Boolean,
+      default: false,
+    },
   });
 
   const hasError = computed(() => ({
@@ -117,8 +122,22 @@
 
   const emit = defineEmits(['update:modelValue']);
 
+  const withSeparator = computed(() => props.isNumber && props.useSeparator);
+
+  const addCommas = (value) =>
+    String(value ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  const displayValue = computed(() =>
+    withSeparator.value ? addCommas(props.modelValue) : props.modelValue,
+  );
+
   function handleInput(event) {
-    let value = event.target.value;
+    const input = event.target;
+    let value = input.value;
+    // Digits before the caret, so it stays in place after commas are added or removed
+    const digitsBeforeCaret = withSeparator.value
+      ? value.slice(0, input.selectionStart ?? value.length).replace(/[^0-9۰-۹]/g, '').length
+      : 0;
 
     if (props.supportsPersianDigits) {
       value = convertPersianToEnglishDigits(value);
@@ -128,7 +147,17 @@
       value = filterOnlyDigits(value);
     }
 
-    event.target.value = value;
+    input.value = withSeparator.value ? addCommas(value) : value;
+
+    if (withSeparator.value && document.activeElement === input) {
+      let position = 0;
+      let digits = 0;
+      while (position < input.value.length && digits < digitsBeforeCaret) {
+        if (input.value[position] !== ',') digits++;
+        position++;
+      }
+      input.setSelectionRange(position, position);
+    }
 
     emit('update:modelValue', value);
   }

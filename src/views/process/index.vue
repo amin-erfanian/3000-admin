@@ -112,6 +112,7 @@
               name="price"
               :is-number="true"
               :supports-persian-digits="true"
+              use-separator
               variant="outlined"
               placeholder="قیمت را وارد کنید"
               :is-error="showErrors && !!price.errorMessage.value"

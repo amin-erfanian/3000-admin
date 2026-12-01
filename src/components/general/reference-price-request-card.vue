@@ -96,6 +96,7 @@
           <BaseNumberInput
             v-model="newPrice"
             :name="`reference-price-${productId}`"
+            separator
           />
         </div>
         <BaseButton
