@@ -16,11 +16,11 @@
         class="excel-input"
         @change="onExcelFile"
       />
-      <button :disabled="importing" class="btn-success" @click="openExcelModal">
-        {{ importing ? 'در حال ورود...' : 'ثبت تجمیعی ویژگی‌ها' }}
-      </button>
       <button class="btn-success" @click="showCategoryImportModal = true">
         ثبت تجمیعی دسته‌بندی‌ها
+      </button>
+      <button :disabled="importing" class="btn-success" @click="openExcelModal">
+        {{ importing ? 'در حال ورود...' : 'ثبت تجمیعی ویژگی‌ها' }}
       </button>
     </div>
 
@@ -514,6 +514,7 @@
 
   .batch-actions {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
     gap: 8px;
     margin-bottom: 24px;
