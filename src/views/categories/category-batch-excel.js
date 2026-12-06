@@ -1,0 +1,183 @@
+// Excel format of the category batch import (ثبت تجمیعی دسته‌بندی‌ها).
+// The downloaded template and the uploaded file use the same columns.
+import * as XLSX from 'xlsx';
+
+export const COLUMNS = [
+  'titleFa',
+  'titleEn',
+  'slug',
+  'parent',
+  'commission',
+  'publicIds',
+];
+
+const REQUIRED_COLUMNS = ['titleFa', 'slug', 'parent'];
+const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Persian (۰-۹) and Arabic (٠-٩) digits typed in Excel -> latin digits
+const toLatinDigits = (value) =>
+  String(value)
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+
+// `1234: description; 5678: description` <-> [{ id, description }]
+export const formatPublicIds = (publicIds = []) =>
+  publicIds.map(({ id, description }) => `${id}: ${description}`).join('; ');
+
+export const parsePublicIds = (value) => {
+  const text = String(value ?? '').trim();
+  if (!text) return [];
+  return text
+    .split(/[;؛\n]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const separator = part.indexOf(':');
+      if (separator === -1) return { id: toLatinDigits(part), description: '' };
+      return {
+        id: toLatinDigits(part.slice(0, separator).trim()),
+        description: part.slice(separator + 1).trim(),
+      };
+    });
+};
+
+// Categories of the tree in tree order (every parent before its children),
+// as rows of the template. `parent` is the parent's slug.
+export const flattenTree = (categories, parentSlug = '', rows = []) => {
+  for (const category of categories) {
+    rows.push({
+      titleFa: category.titleFa ?? '',
+      titleEn: category.titleEn ?? '',
+      slug: category.slug ?? '',
+      parent: parentSlug,
+      commission: category.commission ?? 0,
+      publicIds: formatPublicIds(category.publicIds),
+    });
+    if (category.children?.length) {
+      flattenTree(category.children, category.slug, rows);
+    }
+  }
+  return rows;
+};
+
+export const buildTemplateWorkbook = (categories) => {
+  const sheet = XLSX.utils.json_to_sheet(flattenTree(categories), {
+    header: COLUMNS,
+  });
+  sheet['!cols'] = [
+    { wch: 28 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 12 },
+    { wch: 40 },
+  ];
+  const workbook = XLSX.utils.book_new();
+  workbook.Workbook = { Views: [{ RTL: true }] };
+  XLSX.utils.book_append_sheet(workbook, sheet, 'Categories');
+  return workbook;
+};
+
+export const readSheetRows = (buffer) => {
+  const workbook = XLSX.read(buffer, { type: 'array' });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  return XLSX.utils.sheet_to_json(sheet, { defval: '' });
+};
+
+// Turns the rows of an uploaded sheet into the batch payload.
+// Rows whose slug is in `existingSlugs` are left out (existing categories are
+// never updated). Returns `{ error }` when the file can't be used at all,
+// otherwise `{ messages, categories }`: row errors, and the new categories.
+export const parseSheetRows = (sheetRows, existingSlugs) => {
+  if (!sheetRows.length) return { error: 'فایل اکسل خالی است.' };
+
+  const headers = Object.keys(sheetRows[0]).map((h) => String(h).trim());
+  const missing = REQUIRED_COLUMNS.filter(
+    (column) => !headers.includes(column),
+  );
+  if (missing.length) {
+    return {
+      error: `ستون‌های ${missing.join(
+        '، ',
+      )} در فایل اکسل وجود ندارند. از فایل نمونه استفاده کنید.`,
+    };
+  }
+
+  const cell = (row, column) => {
+    const key = Object.keys(row).find((h) => String(h).trim() === column);
+    return key === undefined ? '' : String(row[key] ?? '').trim();
+  };
+
+  const seenSlugs = new Map();
+  const messages = [];
+  const newRows = [];
+
+  sheetRows.forEach((sheetRow, index) => {
+    // Excel row number. sheet_to_json drops blank rows, so the index alone
+    // would be off after one; __rowNum__ is the 0-based row in the sheet.
+    const rowNumber = Number.isInteger(sheetRow.__rowNum__)
+      ? sheetRow.__rowNum__ + 1
+      : index + 2;
+    const at = `سطر ${rowNumber}`;
+    const row = {
+      row: rowNumber,
+      titleFa: cell(sheetRow, 'titleFa'),
+      titleEn: cell(sheetRow, 'titleEn'),
+      slug: cell(sheetRow, 'slug'),
+      parent: cell(sheetRow, 'parent'),
+      commission: toLatinDigits(cell(sheetRow, 'commission')).replace('٫', '.'),
+      publicIds: parsePublicIds(cell(sheetRow, 'publicIds')),
+    };
+
+    if (!row.slug) {
+      // Fully empty rows are ignored; a filled row needs a slug
+      if (row.titleFa || row.titleEn || row.parent || row.commission) {
+        messages.push(`${at}: اسلاگ الزامی است.`);
+      }
+      return;
+    }
+
+    if (seenSlugs.has(row.slug)) {
+      messages.push(
+        `${at}: اسلاگ «${row.slug}» در سطر ${seenSlugs.get(
+          row.slug,
+        )} هم آمده است.`,
+      );
+      return;
+    }
+    seenSlugs.set(row.slug, rowNumber);
+
+    if (existingSlugs.has(row.slug)) return;
+
+    // Same checks as the server, so most mistakes are listed before sending.
+    // An unknown parent is left to the server: it may be an inactive
+    // category, which the tree doesn't include.
+    if (!SLUG_REGEX.test(row.slug)) {
+      messages.push(
+        `${at}: اسلاگ «${row.slug}» فقط باید شامل حروف کوچک انگلیسی، اعداد و خط تیره باشد.`,
+      );
+    }
+    if (!row.titleFa) messages.push(`${at}: عنوان فارسی الزامی است.`);
+
+    const commission = row.commission === '' ? 0 : Number(row.commission);
+    if (!Number.isFinite(commission) || commission < 0 || commission > 100) {
+      messages.push(`${at}: کمیسیون باید عددی بین ۰ تا ۱۰۰ باشد.`);
+    }
+
+    if (
+      !row.publicIds.every(
+        ({ id, description }) => /^\d+$/.test(id) && description,
+      )
+    ) {
+      messages.push(`${at}: هر شناسه عمومی باید به شکل «عدد: توضیحات» باشد.`);
+    }
+
+    if (row.parent && row.parent === row.slug) {
+      messages.push(`${at}: دسته‌بندی نمی‌تواند والد خودش باشد.`);
+    }
+
+    newRows.push({ ...row, commission });
+  });
+
+  return { messages, categories: newRows };
+};

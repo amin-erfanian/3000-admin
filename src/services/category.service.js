@@ -41,6 +41,16 @@ export async function createCategory(data) {
   return http.post('/admin/categories', data);
 }
 
+// All or nothing: every new row must be valid. `parent` is the parent's slug.
+export async function createCategoriesBatch(categories) {
+  // Row errors are listed in the import modal rather than in a toast
+  return http.post(
+    '/admin/categories/batch',
+    { categories },
+    { errorNotification: { show: false } },
+  );
+}
+
 export async function updateCategory(id, data) {
   return http.put(`/admin/categories/${id}`, data);
 }
@@ -57,6 +67,7 @@ export default {
   getCategoryTree,
   getCategory,
   createCategory,
+  createCategoriesBatch,
   updateCategory,
   replaceCategoryAttributes,
   deleteCategory,

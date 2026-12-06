@@ -2,26 +2,26 @@
   <div class="categories-manager">
     <div class="header">
       <h2>مدیریت دسته‌بندی‌ها</h2>
-      <div class="header-actions">
-        <button @click="openCreateModal" class="btn-primary">
-          <span class="icon">+</span>
-          افزودن دسته‌بندی جدید
-        </button>
-        <input
-          ref="excelInput"
-          type="file"
-          accept=".xlsx,.xls,.csv"
-          class="excel-input"
-          @change="onExcelFile"
-        />
-        <button
-          :disabled="importing"
-          class="btn-success"
-          @click="openExcelModal"
-        >
-          {{ importing ? 'در حال ورود...' : 'ثبت تجمیعی ویژگی‌ها' }}
-        </button>
-      </div>
+      <button @click="openCreateModal" class="btn-primary">
+        <span class="icon">+</span>
+        افزودن دسته‌بندی جدید
+      </button>
+    </div>
+
+    <div class="batch-actions">
+      <input
+        ref="excelInput"
+        type="file"
+        accept=".xlsx,.xls,.csv"
+        class="excel-input"
+        @change="onExcelFile"
+      />
+      <button :disabled="importing" class="btn-success" @click="openExcelModal">
+        {{ importing ? 'در حال ورود...' : 'ثبت تجمیعی ویژگی‌ها' }}
+      </button>
+      <button class="btn-success" @click="showCategoryImportModal = true">
+        ثبت تجمیعی دسته‌بندی‌ها
+      </button>
     </div>
 
     <div v-if="loading" class="loading">در حال بارگذاری...</div>
@@ -51,7 +51,15 @@
       @saved="handleSaved"
     />
 
-    <!-- Excel Batch Import Modal -->
+    <!-- Excel Batch Import Modal (categories) -->
+    <CategoryBatchImportModal
+      :show="showCategoryImportModal"
+      :categories="data || []"
+      @close="showCategoryImportModal = false"
+      @imported="handleCategoriesImported"
+    />
+
+    <!-- Excel Batch Import Modal (attributes) -->
     <div
       v-if="showExcelModal"
       class="modal-overlay"
@@ -66,8 +74,7 @@
         <div class="modal-body">
           <p class="excel-modal-hint">
             ابتدا فایل نمونه را دانلود کنید؛ این فایل شامل نام و شناسه
-            دسته‌بندی‌ها است. پس از تکمیل ستون‌های ویژگی، فایل را بارگذاری
-            کنید.
+            دسته‌بندی‌ها است. پس از تکمیل ستون‌های ویژگی، فایل را بارگذاری کنید.
           </p>
           <div class="excel-modal-actions">
             <button @click="downloadExcelTemplate" class="btn-primary">
@@ -129,6 +136,7 @@
   import * as XLSX from 'xlsx';
   import CategoryTreeItem from './CategoryTreeItem.vue';
   import CategoryFormModal from './CategoryFormModal.vue';
+  import CategoryBatchImportModal from './CategoryBatchImportModal.vue';
   import { usePromise } from '@/composables';
   import { deleteCategory, getCategoryTree } from '@/services/category.service';
   import { createAttributesBatch } from '@/services/attribute.service';
@@ -277,9 +285,7 @@
     const payload = [];
 
     for (const [index, row] of rows.entries()) {
-      const categoryId = String(
-        row[mapped['شناسه دسته‌بندی']] ?? '',
-      ).trim();
+      const categoryId = String(row[mapped['شناسه دسته‌بندی']] ?? '').trim();
       const key = String(row[mapped.key] ?? '')
         .trim()
         .toLowerCase()
@@ -313,7 +319,9 @@
       }
 
       if (!['text', 'textarea', 'select'].includes(type)) {
-        toast.error(`سطر ${index + 2}: نوع باید text، textarea یا select باشد.`);
+        toast.error(
+          `سطر ${index + 2}: نوع باید text، textarea یا select باشد.`,
+        );
         return;
       }
 
@@ -465,6 +473,14 @@
     }
   };
 
+  // --- Excel batch import (ثبت تجمیعی دسته‌بندی‌ها) ---
+  const showCategoryImportModal = ref(false);
+
+  const handleCategoriesImported = async () => {
+    showCategoryImportModal.value = false;
+    await fetchCategories();
+  };
+
   const handleAddSubCategory = (category) => {
     openCreateModal(category._id, true);
   };
@@ -496,10 +512,11 @@
     margin-bottom: 24px;
   }
 
-  .header-actions {
+  .batch-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-bottom: 24px;
   }
 
   .header h2 {
