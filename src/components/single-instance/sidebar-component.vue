@@ -51,6 +51,16 @@
       link: '/reference-prices',
     },
     {
+      label: 'مدیریت سفارش‌ها',
+      icon: 'order',
+      link: '/orders',
+    },
+    {
+      label: 'سفارش‌های آماده جمع آوری',
+      icon: 'transfer',
+      link: '/orders/ready-to-collect',
+    },
+    {
       label: 'مدیریت دسته‌بندی‌ها',
       icon: 'category',
       link: '/categories',

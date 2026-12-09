@@ -109,16 +109,27 @@ const ROUTES = [
       authRequired: true,
     },
   },
-  // {
-  //   name: 'orders',
-  //   path: '/orders',
-  //   component: () => import('@/views/orders/index.vue'),
-  //   meta: {
-  //     layout: 'main',
-  //     title: 'سفارشات',
-  //     authRequired: true,
-  //   },
-  // },
+  {
+    name: 'orders',
+    path: '/orders',
+    component: () => import('@/views/orders/index.vue'),
+    meta: {
+      layout: 'main',
+      title: 'مدیریت سفارش‌ها',
+      authRequired: true,
+    },
+  },
+  {
+    name: 'orders-ready-to-collect',
+    path: '/orders/ready-to-collect',
+    component: () => import('@/views/orders/index.vue'),
+    meta: {
+      layout: 'main',
+      title: 'سفارش‌های آماده جمع آوری',
+      authRequired: true,
+      readyOnly: true,
+    },
+  },
   // {
   //   name: 'sellers',
   //   path: '/sellers',
