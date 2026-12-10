@@ -17,6 +17,9 @@
           category.titleEn
         }}</span>
         <span class="category-slug">{{ category.slug }}</span>
+        <span class="badge-type" :class="`badge-type--${type}`">{{
+          CATEGORY_TYPE[type]?.label
+        }}</span>
         <span v-if="!category.isActive" class="badge-inactive">غیرفعال</span>
       </div>
 
@@ -71,6 +74,10 @@
 
   import BaseIcon from '@/components/common/base/base-icon.vue';
   import BaseTooltip from '@/components/common/base/base-tooltip.vue';
+  import {
+    CATEGORY_TYPE,
+    DEFAULT_CATEGORY_TYPE,
+  } from '@/constants/category.constants';
 
   const props = defineProps({
     category: {
@@ -78,6 +85,9 @@
       required: true,
     },
   });
+
+  // Categories saved before `type` existed have none
+  const type = computed(() => props.category.type || DEFAULT_CATEGORY_TYPE);
 
   defineEmits(['add', 'attributes', 'edit', 'delete']);
 
@@ -150,6 +160,33 @@
     background: #e5e7eb;
     padding: 2px 8px;
     border-radius: 4px;
+  }
+
+  .badge-type {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+
+    &--parent {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    &--final {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    &--display {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    &--collection {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
   }
 
   .badge-inactive {

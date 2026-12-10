@@ -18,6 +18,21 @@
               این قسمت قرار دهید؛ خالی بودن به معنای دسته‌بندی در سطح اول است.
             </li>
             <li>
+              <b>type</b>: نوع دسته‌بندی؛ خالی بودن به معنای
+              <code dir="ltr">final</code> است و نام فارسی نوع هم پذیرفته
+              می‌شود. کالا فقط در دسته‌بندی نهایی ثبت می‌شود.
+              <ul>
+                <li v-for="(item, key) in CATEGORY_TYPE" :key="key">
+                  <code dir="ltr">{{ key }}</code> ({{ item.label }}):
+                  {{ item.hint }}
+                </li>
+              </ul>
+            </li>
+            <li>
+              <b>order</b>: ترتیب نمایش در میان هم‌سطح‌ها، به صورت عدد صحیح؛
+              عدد کوچک‌تر بالاتر نمایش داده می‌شود و خالی بودن به معنای ۰ است.
+            </li>
+            <li>
               <b>publicIds</b>: به صورت <code>شناسه: توضیحات</code> و برای جدا
               کردن کلید‌های عمومی از <code>;</code> استفاده کنید. مثال:
               <br />
@@ -72,6 +87,7 @@
   import { toast } from 'vue3-toastify';
   import * as XLSX from 'xlsx';
   import { createCategoriesBatch } from '@/services/category.service';
+  import { CATEGORY_TYPE } from '@/constants/category.constants';
   import {
     buildTemplateWorkbook,
     flattenTree,

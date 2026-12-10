@@ -58,6 +58,32 @@
             :isError="showErrors && !!commissionError"
           />
 
+          <div class="form-grid__field type-field">
+            <BaseLabel label="نوع دسته‌بندی" />
+            <BaseSelect
+              v-model="typeOption"
+              :options="CATEGORY_TYPE_OPTIONS"
+              option-label="name"
+              option-value="value"
+              label="نوع دسته‌بندی"
+            />
+            <p class="type-field__hint">
+              {{ CATEGORY_TYPE[typeOption?.value]?.hint }}
+            </p>
+          </div>
+
+          <BaseTextInput
+            class="form-grid__field"
+            name="order"
+            label="ترتیب نمایش"
+            placeholder="0"
+            variant="outlined"
+            direction="ltr"
+            isNumber
+            v-model="order"
+            hint="عدد کوچک‌تر بالاتر نمایش داده می‌شود"
+          />
+
           <div class="form-grid__field form-grid__field--full public-ids">
             <BaseLabel label="شناسه‌های عمومی" />
 
@@ -149,7 +175,13 @@
   import { useForm, useField } from 'vee-validate';
   import BaseTextInput from '@/components/common/base/base-text-input.vue';
   import BaseLabel from '@/components/common/base/base-label.vue';
+  import BaseSelect from '@/components/common/base/base-select.vue';
   import { createCategory, updateCategory } from '@/services/category.service';
+  import {
+    CATEGORY_TYPE,
+    CATEGORY_TYPE_OPTIONS,
+    DEFAULT_CATEGORY_TYPE,
+  } from '@/constants/category.constants';
 
   const props = defineProps({
     show: { type: Boolean, default: false },
@@ -199,6 +231,14 @@
   );
 
   const isActive = ref(true);
+  // BaseSelect holds the whole option ({ name, value })
+  const findTypeOption = (type) =>
+    CATEGORY_TYPE_OPTIONS.find(
+      (option) => option.value === (type || DEFAULT_CATEGORY_TYPE),
+    );
+  const typeOption = ref(findTypeOption());
+  // The input works with strings; converted to a number in the payload
+  const order = ref('0');
   const createEmptyPublicId = () => ({ id: '', description: '' });
   const publicIds = ref([createEmptyPublicId()]);
   const showErrors = ref(false);
@@ -241,6 +281,8 @@
         titleEn.value = props.category.titleEn ?? '';
         slug.value = props.category.slug ?? '';
         commission.value = props.category.commission ?? 0;
+        typeOption.value = findTypeOption(props.category.type);
+        order.value = String(props.category.order ?? 0);
         isActive.value = props.category.isActive;
         publicIds.value =
           props.category.publicIds?.length > 0
@@ -254,6 +296,8 @@
         titleEn.value = '';
         slug.value = '';
         commission.value = 0;
+        typeOption.value = findTypeOption();
+        order.value = '0';
         isActive.value = true;
         publicIds.value = [createEmptyPublicId()];
       }
@@ -269,6 +313,8 @@
       : isAddingSubCategory.value
       ? props.parentId || null
       : null,
+    type: typeOption.value?.value || DEFAULT_CATEGORY_TYPE,
+    order: Number(order.value) || 0,
     // These are not editable in the form; preserve them on edit.
     image: isEditMode.value ? props.category.image || '' : '',
     returnReasonAlert: isEditMode.value
@@ -455,6 +501,17 @@
 
   .btn-close:hover {
     color: #374151;
+  }
+
+  .type-field {
+    @include flex(column);
+    gap: 8px;
+
+    &__hint {
+      margin: 0;
+      font-size: 12px;
+      color: #6b7280;
+    }
   }
 
   .public-ids {

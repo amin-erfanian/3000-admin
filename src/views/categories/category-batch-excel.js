@@ -1,16 +1,24 @@
 // Excel format of the category batch import (ثبت تجمیعی دسته‌بندی‌ها).
 // The downloaded template and the uploaded file use the same columns.
 import * as XLSX from 'xlsx';
+import {
+  CATEGORY_TYPE,
+  DEFAULT_CATEGORY_TYPE,
+  parseCategoryType,
+} from '@/constants/category.constants';
 
 export const COLUMNS = [
   'titleFa',
   'titleEn',
   'slug',
   'parent',
+  'type',
+  'order',
   'commission',
   'publicIds',
 ];
 
+// `type` and `order` are optional, so files made from the older template still import
 const REQUIRED_COLUMNS = ['titleFa', 'slug', 'parent'];
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -50,6 +58,8 @@ export const flattenTree = (categories, parentSlug = '', rows = []) => {
       titleEn: category.titleEn ?? '',
       slug: category.slug ?? '',
       parent: parentSlug,
+      type: category.type ?? DEFAULT_CATEGORY_TYPE,
+      order: category.order ?? 0,
       commission: category.commission ?? 0,
       publicIds: formatPublicIds(category.publicIds),
     });
@@ -69,6 +79,8 @@ export const buildTemplateWorkbook = (categories) => {
     { wch: 24 },
     { wch: 24 },
     { wch: 24 },
+    { wch: 12 },
+    { wch: 8 },
     { wch: 12 },
     { wch: 40 },
   ];
@@ -125,13 +137,22 @@ export const parseSheetRows = (sheetRows, existingSlugs) => {
       titleEn: cell(sheetRow, 'titleEn'),
       slug: cell(sheetRow, 'slug'),
       parent: cell(sheetRow, 'parent'),
+      type: cell(sheetRow, 'type'),
+      order: toLatinDigits(cell(sheetRow, 'order')),
       commission: toLatinDigits(cell(sheetRow, 'commission')).replace('٫', '.'),
       publicIds: parsePublicIds(cell(sheetRow, 'publicIds')),
     };
 
     if (!row.slug) {
       // Fully empty rows are ignored; a filled row needs a slug
-      if (row.titleFa || row.titleEn || row.parent || row.commission) {
+      if (
+        row.titleFa ||
+        row.titleEn ||
+        row.parent ||
+        row.type ||
+        row.order ||
+        row.commission
+      ) {
         messages.push(`${at}: اسلاگ الزامی است.`);
       }
       return;
@@ -159,6 +180,19 @@ export const parseSheetRows = (sheetRows, existingSlugs) => {
     }
     if (!row.titleFa) messages.push(`${at}: عنوان فارسی الزامی است.`);
 
+    const type = parseCategoryType(row.type);
+    if (!type) {
+      const allowed = Object.entries(CATEGORY_TYPE)
+        .map(([key, { label }]) => `${key} (${label})`)
+        .join('، ');
+      messages.push(`${at}: نوع «${row.type}» نامعتبر است؛ مقادیر مجاز: ${allowed}.`);
+    }
+
+    const order = row.order === '' ? 0 : Number(row.order);
+    if (!Number.isInteger(order)) {
+      messages.push(`${at}: ترتیب نمایش باید عدد صحیح باشد.`);
+    }
+
     const commission = row.commission === '' ? 0 : Number(row.commission);
     if (!Number.isFinite(commission) || commission < 0 || commission > 100) {
       messages.push(`${at}: کمیسیون باید عددی بین ۰ تا ۱۰۰ باشد.`);
@@ -176,7 +210,7 @@ export const parseSheetRows = (sheetRows, existingSlugs) => {
       messages.push(`${at}: دسته‌بندی نمی‌تواند والد خودش باشد.`);
     }
 
-    newRows.push({ ...row, commission });
+    newRows.push({ ...row, type, order, commission });
   });
 
   return { messages, categories: newRows };
