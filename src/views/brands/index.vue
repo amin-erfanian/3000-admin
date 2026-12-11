@@ -9,7 +9,7 @@
     </div>
 
     <div class="brand-list__filter">
-      <ProductFilter v-model="filter" :filterItems="BRAND_FILTER_ITEMS" />
+      <ProductFilter :filterItems="BRAND_FILTER_ITEMS" />
     </div>
 
     <div class="brand-list__content">
@@ -30,6 +30,8 @@
           :brand="item"
           @approve="handleApprove"
           @reject="handleReject"
+          @approve-category="handleApproveCategory"
+          @reject-category="handleRejectCategory"
         />
       </template>
 
@@ -47,7 +49,7 @@
 </template>
 
 <script setup>
-  import { ref, watch, computed, onMounted } from 'vue';
+  import { watch, computed } from 'vue';
   import { usePromise } from '@/composables';
 
   import { useRoute, useRouter } from 'vue-router';
@@ -62,49 +64,26 @@
     getBrands,
     approveBrand,
     rejectBrand,
+    approveCategoryRequest,
+    rejectCategoryRequest,
   } from '@/services/brand.service';
   import { BRAND_FILTER_ITEMS } from '@/constants/filters';
 
   const router = useRouter();
   const route = useRoute();
 
-  const filter = ref({
-    statuses: [],
-  });
-
   const { data: brandList, loading, execute } = usePromise(getBrands);
   const { execute: approveExecute } = usePromise(approveBrand);
   const { execute: rejectExecute } = usePromise(rejectBrand);
+  const { execute: approveCategoryExecute } = usePromise(
+    approveCategoryRequest,
+  );
+  const { execute: rejectCategoryExecute } = usePromise(rejectCategoryRequest);
 
-  function parseQueryToFilter(query) {
-    const parsed = { ...filter.value };
-
-    Object.keys(parsed).forEach((key) => {
-      if (!(key in query)) return;
-
-      const value = query[key];
-
-      if (Array.isArray(parsed[key])) {
-        parsed[key] = typeof value === 'string' ? value.split(',') : [];
-      } else if (typeof parsed[key] === 'boolean') {
-        parsed[key] = value === 'true';
-      } else {
-        parsed[key] = value;
-      }
-    });
-
-    filter.value = parsed;
-  }
-
-  onMounted(() => {
-    parseQueryToFilter(route.query);
-  });
-
+  // The filter bar writes status / type / search into the URL query
   watch(
     () => route.query,
     async (newQuery) => {
-      parseQueryToFilter(newQuery);
-
       await execute({
         ...newQuery,
       });
@@ -149,6 +128,22 @@
     if (!result) return;
 
     toast.success('برند با موفقیت رد شد');
+    await refetchBrands();
+  };
+
+  const handleApproveCategory = async ({ brandId, requestId }) => {
+    const result = await approveCategoryExecute(brandId, requestId);
+    if (!result) return;
+
+    toast.success('برند به دسته‌بندی اضافه شد');
+    await refetchBrands();
+  };
+
+  const handleRejectCategory = async ({ brandId, requestId, reason }) => {
+    const result = await rejectCategoryExecute(brandId, requestId, { reason });
+    if (!result) return;
+
+    toast.success('درخواست افزودن به دسته‌بندی رد شد');
     await refetchBrands();
   };
 </script>

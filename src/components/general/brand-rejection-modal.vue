@@ -1,31 +1,33 @@
 <template>
-  <BaseModal v-model="showModal" title="رد برند" width="760px">
+  <BaseModal v-model="showModal" :title="title" width="760px">
     <div class="brand-rejection-modal">
-      <div class="brand-rejection-modal__title"
-        >ویژگی‌های دارای ایراد را انتخاب کنید</div
-      >
+      <template v-if="withProperties">
+        <div class="brand-rejection-modal__title"
+          >ویژگی‌های دارای ایراد را انتخاب کنید</div
+        >
 
-      <div class="brand-rejection-modal__selection">
-        <BaseSelect
-          v-model="selectedProperties"
-          :options="brandPropertyOptions"
-          :multiple="true"
+        <div class="brand-rejection-modal__selection">
+          <BaseSelect
+            v-model="selectedProperties"
+            :options="brandPropertyOptions"
+            :multiple="true"
+            option-label="name"
+            option-value="value"
+            label="ویژگی‌ها"
+          />
+        </div>
+        <ProductRejectionChips
+          :selected-items="selectedProperties"
           option-label="name"
           option-value="value"
-          label="ویژگی‌ها"
+          @remove="removeProperty"
         />
-      </div>
-      <ProductRejectionChips
-        :selected-items="selectedProperties"
-        option-label="name"
-        option-value="value"
-        @remove="removeProperty"
-      />
+      </template>
 
       <BaseTextArea
         v-model="hint"
         name="rejection-hint"
-        label="توضیحات یا راهنمای رد برند"
+        :label="hintLabel"
       />
 
       <div class="brand-rejection-modal__actions">
@@ -57,6 +59,19 @@
       type: Array,
       default: () => [],
     },
+    title: {
+      type: String,
+      default: 'رد برند',
+    },
+    hintLabel: {
+      type: String,
+      default: 'توضیحات یا راهنمای رد برند',
+    },
+    // A category request is rejected with a reason only, no faulty properties
+    withProperties: {
+      type: Boolean,
+      default: true,
+    },
   });
 
   const emit = defineEmits(['submit']);
@@ -76,7 +91,9 @@
   });
 
   const isSubmitDisabled = computed(
-    () => !hint.value.trim() || !selectedProperties.value.length,
+    () =>
+      !hint.value.trim() ||
+      (props.withProperties && !selectedProperties.value.length),
   );
 
   const removeProperty = (property) => {

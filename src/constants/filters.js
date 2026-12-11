@@ -22,17 +22,42 @@ export const PRODUCT_FILTER_ITEMS = [
   },
 ];
 
+// Toggles sharing a key act as a single choice; values match GET /admin/brands
 export const BRAND_FILTER_ITEMS = [
   {
-    label: 'وضعیت',
-    type: 'checkbox',
-    key: 'statuses',
-    items: [
-      { label: 'پیش نویس', value: 'draft' },
-      { label: 'آماده انتشار', value: 'pending' },
-      { label: 'تایید شده', value: 'active' },
-      { label: 'رد شده', value: 'inactive' },
-    ],
+    label: 'عنوان یا شناسه برند',
+    type: 'text',
+    key: 'search',
+  },
+  {
+    label: 'در انتظار تایید',
+    type: 'toggle',
+    key: 'status',
+    value: 'pending',
+  },
+  {
+    label: 'تایید شده',
+    type: 'toggle',
+    key: 'status',
+    value: 'approved',
+  },
+  {
+    label: 'رد شده',
+    type: 'toggle',
+    key: 'status',
+    value: 'rejected',
+  },
+  {
+    label: 'برند جدید',
+    type: 'toggle',
+    key: 'type',
+    value: 'create',
+  },
+  {
+    label: 'افزودن به دسته‌بندی',
+    type: 'toggle',
+    key: 'type',
+    value: 'add-category',
   },
 ];
 
