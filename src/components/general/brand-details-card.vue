@@ -76,7 +76,11 @@
             }}</span>
           </div>
 
-          <div class="brand-details-card__field">
+          <!-- Sellers who asked for the brand itself; seeded brands have none. Category requesters show on each request. -->
+          <div
+            v-if="brand.sellers?.length"
+            class="brand-details-card__field"
+          >
             <span class="brand-details-card__label">فروشنده‌های ثبت‌کننده</span>
             <span class="brand-details-card__value">{{
               sellerNames(brand.sellers)
@@ -462,19 +466,11 @@
         flex: 0 0 280px;
       }
 
+      // Fields stay one under another (set above), so a long value only grows its own box
       &__details {
         flex: 1;
         min-width: 0;
         align-self: stretch;
-      }
-
-      &__fields {
-        @include flex(row, $wrap: wrap, $align: flex-start);
-        gap: space(2);
-      }
-
-      &__field {
-        width: calc(50% - #{space(1)});
       }
     }
   }
