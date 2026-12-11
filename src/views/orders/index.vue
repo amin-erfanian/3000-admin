@@ -184,6 +184,7 @@
     getOrderSellers,
     updateOrderStatus,
   } from '@/services/order.service';
+  import { SEARCH_DEBOUNCE_MS } from '@/constants/search.constants';
   import {
     NEXT_ADMIN_ACTION,
     ORDER_STATUS,
@@ -293,7 +294,6 @@
   const updateQuery = (changes) =>
     router.replace({ query: { ...route.query, ...changes, page: undefined } });
 
-  const SEARCH_DEBOUNCE_MS = 400;
   let searchTimer = null;
 
   function applySearch() {

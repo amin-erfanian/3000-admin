@@ -87,6 +87,7 @@
     approveWarranty,
     rejectWarranty,
   } from '@/services/warranty.service';
+  import { SEARCH_DEBOUNCE_MS } from '@/constants/search.constants';
 
   const router = useRouter();
   const route = useRoute();
@@ -105,7 +106,6 @@
     { immediate: true },
   );
 
-  const SEARCH_DEBOUNCE_MS = 400;
   let searchTimer = null;
 
   // Push the keyword into the URL; the route.query watcher performs the fetch
@@ -213,12 +213,12 @@
 
     &__toolbar {
       width: 100%;
-      @include flex($align: center);
+      @include flex($align: center, $wrap: wrap);
       gap: space(3);
     }
 
     &__search {
-      flex: 1;
+      flex: 1 1 320px;
     }
 
     // matches the `small` outlined BaseTextInput

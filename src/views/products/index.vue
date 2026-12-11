@@ -9,7 +9,7 @@
     </div>
 
     <div class="product-list__search">
-      <Search v-model="searchQuery" @keyup.enter="applySearch" />
+      <Search v-model="searchQuery" @keyup.enter="flushSearch" />
     </div>
 
     <div class="product-list__filter">
@@ -71,7 +71,7 @@
   import { ref, onMounted, computed } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
   import { toast } from 'vue3-toastify';
-  import { usePromise } from '@/composables';
+  import { usePromise, useDebouncedSearch } from '@/composables';
   import {
     getProductList,
     approveProduct,
@@ -97,16 +97,16 @@
   onMounted(() => execute({ ...route.query }));
 
   function applySearch() {
-    const query = {
-      ...route.query,
-      ...(searchQuery.value
-        ? { keyword: searchQuery.value }
-        : { keyword: undefined }),
-      page: 1,
-    };
+    const keyword = searchQuery.value?.trim() || undefined;
+    if (keyword === route.query.keyword) return;
+
+    const query = { ...route.query, keyword, page: 1 };
     router.replace({ query });
     execute(query);
   }
+
+  // Searches as the admin types; Enter searches right away
+  const { flush: flushSearch } = useDebouncedSearch(searchQuery, applySearch);
 
   function handleFilterSearch(params) {
     execute(params);
