@@ -32,6 +32,8 @@
           @reject="handleReject"
           @approve-category="handleApproveCategory"
           @reject-category="handleRejectCategory"
+          @edit="openEditModal"
+          @delete="brandToDelete = $event"
         />
       </template>
 
@@ -45,11 +47,31 @@
         @change="goToPage"
       />
     </div>
+
+    <EditBrandModal
+      v-model="isEditModalOpen"
+      :brand="editingBrand"
+      @saved="refetchBrands"
+    />
+
+    <ConfirmationModal
+      :model-value="!!brandToDelete"
+      width="420px"
+      :title="`آیا از حذف برند «${brandToDelete?.titleFa || ''}» مطمئن هستید؟`"
+      hint="برند به همراه درخواست‌های دسته‌بندی آن به طور کامل حذف می‌شود و قابل بازگشت نیست. برندی که در کالاها استفاده شده باشد حذف نمی‌شود."
+      confirm-text="حذف برند"
+      cancel-text="انصراف"
+      variant="danger"
+      :submit-loading="deleting"
+      @update:model-value="(open) => !open && (brandToDelete = null)"
+      @confirm="confirmDelete"
+      @cancel="brandToDelete = null"
+    />
   </div>
 </template>
 
 <script setup>
-  import { watch, computed } from 'vue';
+  import { ref, watch, computed } from 'vue';
   import { usePromise } from '@/composables';
 
   import { useRoute, useRouter } from 'vue-router';
@@ -59,9 +81,12 @@
   import BasePagination from '@/components/common/base/base-pagination.vue';
   import BaseSkeleton from '@/components/common/base/base-skeleton.vue';
   import BrandDetailsCard from '@/components/general/brand-details-card.vue';
+  import EditBrandModal from '@/components/general/edit-brand-modal.vue';
+  import ConfirmationModal from '@/components/general/confirmation-modal.vue';
 
   import {
     getBrands,
+    deleteBrand,
     approveBrand,
     rejectBrand,
     approveCategoryRequest,
@@ -79,6 +104,33 @@
     approveCategoryRequest,
   );
   const { execute: rejectCategoryExecute } = usePromise(rejectCategoryRequest);
+  const {
+    loading: deleting,
+    isRejected: deleteFailed,
+    execute: deleteExecute,
+  } = usePromise(deleteBrand);
+
+  const isEditModalOpen = ref(false);
+  const editingBrand = ref(null);
+  const brandToDelete = ref(null);
+
+  const openEditModal = (brand) => {
+    editingBrand.value = brand;
+    isEditModalOpen.value = true;
+  };
+
+  const confirmDelete = async () => {
+    const brand = brandToDelete.value;
+    if (!brand) return;
+
+    await deleteExecute(brand._id || brand.id);
+    // error toast (e.g. brand in use) handled by the http interceptor
+    if (deleteFailed.value) return;
+
+    toast.success('برند با موفقیت حذف شد');
+    brandToDelete.value = null;
+    await refetchBrands();
+  };
 
   // The filter bar writes status / type / search into the URL query
   watch(

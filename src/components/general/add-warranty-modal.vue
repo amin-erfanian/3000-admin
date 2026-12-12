@@ -1,7 +1,7 @@
 <template>
   <DialogSheet
     v-model="isOpen"
-    title="افزودن گارانتی جدید"
+    :title="isEditMode ? 'ویرایش گارانتی' : 'افزودن گارانتی جدید'"
     width="600px"
     sheet-height="80vh"
   >
@@ -42,7 +42,9 @@
             :isError="!!durationError"
             :hint="durationError"
           />
-          <span class="add-warranty__duration-unit">ماه</span>
+          <span class="add-warranty__duration-unit">{{
+            DURATION_UNIT_LABELS[durationUnit] || durationUnit
+          }}</span>
         </div>
       </div>
 
@@ -103,7 +105,7 @@
           :disabled="isUploading"
           @click="submit"
         >
-          ثبت گارانتی
+          {{ isEditMode ? 'ذخیره تغییرات' : 'ثبت گارانتی' }}
         </BaseButton>
       </div>
     </template>
@@ -122,14 +124,25 @@
   import DialogSheet from '@/components/general/dialog-sheet.vue';
   import { usePromise } from '@/composables';
   import { uploadFile } from '@/services/upload.service';
-  import { addWarranty } from '@/services/warranty.service';
+  import { addWarranty, updateWarranty } from '@/services/warranty.service';
 
   const props = defineProps({
     modelValue: {
       type: Boolean,
       required: true,
     },
+    // The warranty being edited, or null to add a new one
+    warranty: {
+      type: Object,
+      default: null,
+    },
   });
+
+  const isEditMode = computed(() => !!props.warranty);
+
+  // New warranties are in months; an edited one keeps its own unit
+  const DURATION_UNIT_LABELS = { day: 'روز', month: 'ماه', year: 'سال' };
+  const durationUnit = ref('month');
 
   const emit = defineEmits(['update:modelValue', 'submit']);
 
@@ -176,8 +189,11 @@
       !!name.value && !!durationValue.value && !!images.front && !!images.back,
   );
 
-  const { execute: executeAddWarranty, loading: isSubmitting } =
+  const { execute: executeAddWarranty, loading: isAdding } =
     usePromise(addWarranty);
+  const { execute: executeUpdateWarranty, loading: isUpdating } =
+    usePromise(updateWarranty);
+  const isSubmitting = computed(() => isAdding.value || isUpdating.value);
 
   const { execute: executeUpload, loading: isUploading } = usePromise(
     uploadFile,
@@ -256,13 +272,34 @@
     images.back = '';
     setPreview('front', '');
     setPreview('back', '');
+    durationUnit.value = 'month';
     showImageErrors.value = false;
   }
 
-  // Clear the form whenever the modal closes
-  watch(isOpen, (open) => {
-    if (!open) resetForm();
-  });
+  // Fill the form with the warranty being edited
+  function fillForm(warranty) {
+    resetName({ value: warranty.name ?? '' });
+    resetNameEn({ value: warranty.nameEn ?? '' });
+    resetDuration({
+      value: warranty.duration?.value ? String(warranty.duration.value) : '',
+    });
+    resetDescription({ value: warranty.description ?? '' });
+    durationUnit.value = warranty.duration?.unit || 'month';
+    images.front = warranty.images?.front || '';
+    images.back = warranty.images?.back || '';
+    setPreview('front', images.front);
+    setPreview('back', images.back);
+  }
+
+  // Fill the form on open (edit), clear it whenever the modal closes
+  watch(
+    isOpen,
+    (open) => {
+      if (!open) resetForm();
+      else if (props.warranty) fillForm(props.warranty);
+    },
+    { immediate: true },
+  );
 
   function close() {
     isOpen.value = false;
@@ -280,7 +317,7 @@
       nameEn: nameEn.value,
       duration: {
         value: Number(durationValue.value),
-        unit: 'month',
+        unit: durationUnit.value,
       },
       images: {
         front: images.front,
@@ -289,12 +326,21 @@
       description: description.value,
     };
 
-    const createdWarranty = await executeAddWarranty(formData);
+    const savedWarranty = isEditMode.value
+      ? await executeUpdateWarranty(
+          props.warranty._id || props.warranty.id,
+          formData,
+        )
+      : await executeAddWarranty(formData);
 
-    if (!createdWarranty) return;
+    if (!savedWarranty) return;
 
-    toast.success('گارانتی با موفقیت ثبت شد.');
-    emit('submit', createdWarranty);
+    toast.success(
+      isEditMode.value
+        ? 'گارانتی با موفقیت ویرایش شد.'
+        : 'گارانتی با موفقیت ثبت شد.',
+    );
+    emit('submit', savedWarranty);
     close();
   }
 </script>

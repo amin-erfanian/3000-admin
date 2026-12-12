@@ -10,7 +10,16 @@
         </span>
       </div>
 
-      <ProductStatusBadge :status="warranty.status || 'pending'" />
+      <div class="warranty-details-card__header-end">
+        <ProductStatusBadge :status="warranty.status || 'pending'" />
+        <ManageActions
+          edit-label="ویرایش گارانتی"
+          delete-label="حذف گارانتی"
+          :disabled="loading"
+          @edit="emit('edit', warranty)"
+          @delete="emit('delete', warranty)"
+        />
+      </div>
     </div>
 
     <div class="warranty-details-card__content">
@@ -84,6 +93,7 @@
 
   import BaseButton from '@/components/common/base/base-button.vue';
   import ProductStatusBadge from '@/components/general/product-status-badge.vue';
+  import ManageActions from '@/components/general/manage-actions.vue';
 
   const props = defineProps({
     warranty: {
@@ -96,7 +106,7 @@
     },
   });
 
-  const emit = defineEmits(['approve', 'reject']);
+  const emit = defineEmits(['approve', 'reject', 'edit', 'delete']);
 
   const imageSides = [
     { key: 'front', label: 'روی کارت' },
@@ -136,6 +146,11 @@
 
     &__headline {
       @include flex($align: center, $wrap: wrap);
+      gap: space(2);
+    }
+
+    &__header-end {
+      @include flex($align: center);
       gap: space(2);
     }
 

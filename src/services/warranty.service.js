@@ -8,6 +8,14 @@ export const addWarranty = (payload) => {
   return http.post('/admin/warranties', payload);
 };
 
+export const updateWarranty = (warrantyId, payload) => {
+  return http.put(`/admin/warranties/${warrantyId}`, payload);
+};
+
+export const deleteWarranty = (warrantyId) => {
+  return http.delete(`/admin/warranties/${warrantyId}`);
+};
+
 export const approveWarranty = (warrantyId) => {
   return http.post(`/admin/warranties/${warrantyId}/approve`, {});
 };
@@ -19,6 +27,8 @@ export const rejectWarranty = (warrantyId) => {
 export default {
   getWarranties,
   addWarranty,
+  updateWarranty,
+  deleteWarranty,
   approveWarranty,
   rejectWarranty,
 };

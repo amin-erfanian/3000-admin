@@ -25,7 +25,7 @@
       >
         در انتظار تایید
       </button>
-      <BaseButton variant="filled" size="small" @click="isAddModalOpen = true">
+      <BaseButton variant="filled" size="small" @click="openAddModal">
         افزودن گارانتی
       </BaseButton>
     </div>
@@ -49,6 +49,8 @@
           :loading="busyWarrantyId === item._id"
           @approve="handleApprove"
           @reject="handleReject"
+          @edit="openEditModal"
+          @delete="warrantyToDelete = $event"
         />
       </template>
 
@@ -65,7 +67,25 @@
       />
     </div>
 
-    <AddWarrantyModal v-model="isAddModalOpen" @submit="handleWarrantyAdded" />
+    <AddWarrantyModal
+      v-model="isAddModalOpen"
+      :warranty="editingWarranty"
+      @submit="handleWarrantyAdded"
+    />
+
+    <ConfirmationModal
+      :model-value="!!warrantyToDelete"
+      width="420px"
+      :title="`آیا از حذف گارانتی «${warrantyToDelete?.name || ''}» مطمئن هستید؟`"
+      hint="گارانتی به طور کامل حذف می‌شود و قابل بازگشت نیست. گارانتی‌ای که در تنوع کالاها استفاده شده باشد حذف نمی‌شود."
+      confirm-text="حذف گارانتی"
+      cancel-text="انصراف"
+      variant="danger"
+      :submit-loading="deleting"
+      @update:model-value="(open) => !open && (warrantyToDelete = null)"
+      @confirm="confirmDelete"
+      @cancel="warrantyToDelete = null"
+    />
   </div>
 </template>
 
@@ -81,11 +101,13 @@
   import BasePagination from '@/components/common/base/base-pagination.vue';
   import BaseSkeleton from '@/components/common/base/base-skeleton.vue';
   import WarrantyDetailsCard from '@/components/general/warranty-details-card.vue';
+  import ConfirmationModal from '@/components/general/confirmation-modal.vue';
 
   import {
     getWarranties,
     approveWarranty,
     rejectWarranty,
+    deleteWarranty,
   } from '@/services/warranty.service';
   import { SEARCH_DEBOUNCE_MS } from '@/constants/search.constants';
 
@@ -99,6 +121,38 @@
   const { data: warrantyList, loading, execute } = usePromise(getWarranties);
   const { execute: approveExecute } = usePromise(approveWarranty);
   const { execute: rejectExecute } = usePromise(rejectWarranty);
+  const {
+    loading: deleting,
+    isRejected: deleteFailed,
+    execute: deleteExecute,
+  } = usePromise(deleteWarranty);
+
+  // The warranty being edited in the modal (null: adding a new one)
+  const editingWarranty = ref(null);
+  const warrantyToDelete = ref(null);
+
+  function openAddModal() {
+    editingWarranty.value = null;
+    isAddModalOpen.value = true;
+  }
+
+  function openEditModal(warranty) {
+    editingWarranty.value = warranty;
+    isAddModalOpen.value = true;
+  }
+
+  async function confirmDelete() {
+    const warranty = warrantyToDelete.value;
+    if (!warranty) return;
+
+    await deleteExecute(warranty._id || warranty.id);
+    // error toast (e.g. warranty in use) handled by the http interceptor
+    if (deleteFailed.value) return;
+
+    toast.success('گارانتی با موفقیت حذف شد');
+    warrantyToDelete.value = null;
+    await execute({ ...route.query });
+  }
 
   watch(
     () => route.query,

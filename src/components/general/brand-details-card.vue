@@ -22,6 +22,14 @@
       >
         افزودن به دسته‌بندی
       </span>
+
+      <ManageActions
+        class="brand-details-card__manage"
+        edit-label="ویرایش برند"
+        delete-label="حذف برند"
+        @edit="emit('edit', brand)"
+        @delete="emit('delete', brand)"
+      />
     </div>
 
     <p v-if="isNewBrand" class="brand-details-card__summary">
@@ -193,6 +201,7 @@
 
   import BaseButton from '@/components/common/base/base-button.vue';
   import ProductStatusBadge from '@/components/general/product-status-badge.vue';
+  import ManageActions from '@/components/general/manage-actions.vue';
   import BrandRejectionModal from '@/components/general/brand-rejection-modal.vue';
 
   const props = defineProps({
@@ -207,6 +216,8 @@
     'reject',
     'approve-category',
     'reject-category',
+    'edit',
+    'delete',
   ]);
 
   const showRejectionModal = ref(false);
@@ -293,6 +304,10 @@
     background: var(--palette-background);
     @include flex(column);
     gap: space(3);
+
+    &__manage {
+      margin-inline-start: auto;
+    }
 
     &__header {
       @include flex($justify: space-between, $align: center);
