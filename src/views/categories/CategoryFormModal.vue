@@ -7,6 +7,63 @@
       </div>
 
       <div class="modal-body">
+        <div class="category-image">
+          <button
+            type="button"
+            class="category-image__box"
+            :class="{ 'category-image__box--empty': !hasImage }"
+            :disabled="isUploading"
+            title="تغییر تصویر"
+            @click="openImagePicker"
+          >
+            <img
+              v-if="hasImage"
+              :src="image"
+              alt="تصویر دسته‌بندی"
+              class="category-image__img"
+              @error="imageFailed = true"
+            />
+            <span v-else class="category-image__placeholder">
+              <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V5h14v14Zm-5.04-6.71-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71Z"
+                />
+              </svg>
+              بدون تصویر
+            </span>
+
+            <span v-if="isUploading" class="category-image__loading">
+              در حال آپلود...
+            </span>
+            <span v-else class="category-image__edit" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path
+                  fill="currentColor"
+                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"
+                />
+              </svg>
+            </span>
+          </button>
+
+          <button
+            v-if="image && !isUploading"
+            type="button"
+            class="category-image__remove"
+            @click="image = ''"
+          >
+            حذف تصویر
+          </button>
+
+          <input
+            ref="imageInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="category-image__input"
+            @change="onImageSelected"
+          />
+        </div>
+
         <div class="form-grid">
           <BaseTextInput
             class="form-grid__field"
@@ -160,7 +217,7 @@
         <button @click="$emit('close')" class="btn-secondary">انصراف</button>
         <button
           @click="handleSubmit"
-          :disabled="submitting"
+          :disabled="submitting || isUploading"
           class="btn-primary"
         >
           {{ submitting ? 'در حال ذخیره...' : 'ذخیره' }}
@@ -173,6 +230,9 @@
 <script setup>
   import { ref, computed, watch } from 'vue';
   import { useForm, useField } from 'vee-validate';
+  import { toast } from 'vue3-toastify';
+  import { usePromise } from '@/composables';
+  import { uploadFile } from '@/services/upload.service';
   import BaseTextInput from '@/components/common/base/base-text-input.vue';
   import BaseLabel from '@/components/common/base/base-label.vue';
   import BaseSelect from '@/components/common/base/base-select.vue';
@@ -258,6 +318,55 @@
     publicIds.value.every(isPublicIdValid),
   );
 
+  // Category image: uploaded as soon as it is picked, saved with the form
+  const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
+  const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const image = ref('');
+  const imageFailed = ref(false);
+  const imageInput = ref(null);
+  const hasImage = computed(() => !!image.value && !imageFailed.value);
+
+  watch(image, () => {
+    imageFailed.value = false;
+  });
+
+  const { execute: executeUpload, loading: isUploading } = usePromise(
+    uploadFile,
+    {
+      throwOnError: false,
+      onError: async (err) => {
+        console.error('Failed to upload category image:', err);
+        toast.error('خطا در آپلود تصویر');
+      },
+    },
+  );
+
+  const openImagePicker = () => {
+    if (!isUploading.value) imageInput.value?.click();
+  };
+
+  const onImageSelected = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.error('فقط JPG, PNG, WebP مجاز است');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      toast.error('حجم تصویر باید کمتر از 2 مگابایت باشد.');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('images', file);
+    formData.append('dir', 'category');
+
+    const result = await executeUpload(formData);
+    if (result?.images?.[0]) image.value = result.images[0];
+  };
+
   const addPublicId = () => {
     if (!allPublicIdsValid.value) return;
     publicIds.value.push(createEmptyPublicId());
@@ -284,6 +393,7 @@
         typeOption.value = findTypeOption(props.category.type);
         order.value = String(props.category.order ?? 0);
         isActive.value = props.category.isActive;
+        image.value = props.category.image || '';
         publicIds.value =
           props.category.publicIds?.length > 0
             ? props.category.publicIds.map(({ id, description }) => ({
@@ -299,6 +409,7 @@
         typeOption.value = findTypeOption();
         order.value = '0';
         isActive.value = true;
+        image.value = '';
         publicIds.value = [createEmptyPublicId()];
       }
     },
@@ -315,8 +426,8 @@
       : null,
     type: typeOption.value?.value || DEFAULT_CATEGORY_TYPE,
     order: Number(order.value) || 0,
-    // These are not editable in the form; preserve them on edit.
-    image: isEditMode.value ? props.category.image || '' : '',
+    image: image.value || '',
+    // Not editable in the form; preserve it on edit.
     returnReasonAlert: isEditMode.value
       ? props.category.returnReasonAlert || ''
       : '',
@@ -411,6 +522,101 @@
     gap: 12px;
     padding: 16px 24px;
     border-top: 1px solid #e5e7eb;
+  }
+
+  .category-image {
+    @include flex(column);
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+
+    &__box {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      padding: 0;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s;
+
+      &:hover:not(:disabled) {
+        border-color: #3b82f6;
+      }
+
+      &:disabled {
+        cursor: progress;
+      }
+
+      &--empty {
+        border-style: dashed;
+        border-color: #d1d5db;
+      }
+    }
+
+    &__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    &__placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    &__edit {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    &__loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      color: #374151;
+    }
+
+    &__remove {
+      padding: 0;
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: #dc2626;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    &__input {
+      display: none;
+    }
   }
 
   .form-grid {
