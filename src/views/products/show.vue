@@ -71,6 +71,20 @@
             </span>
           </div>
           <ProductMediaSlider :media-items="mediaItems" />
+
+          <template v-if="product.imageDetails?.length">
+            <h3 class="product-details__section-title">جزئیات تصاویر</h3>
+            <span v-if="canReject" class="product-details__rejection-empty">
+              برای رد یک تصویر خاص، روی علامت × همان تصویر کلیک کنید. «همه
+              تصاویر» برای ایرادی است که به تصویر خاصی مربوط نیست.
+            </span>
+            <ProductImageDetails
+              :details="product.imageDetails"
+              :can-reject="canReject"
+              :is-rejected="isPropertyRejected"
+              @toggle="toggleImageRejection"
+            />
+          </template>
         </section>
 
         <section
@@ -282,6 +296,7 @@
   import ReferencePriceModal from '@/components/general/reference-price-modal.vue';
   import RejectToggle from '@/components/general/reject-toggle.vue';
   import ConfirmationModal from '@/components/general/confirmation-modal.vue';
+  import ProductImageDetails from '@/components/general/product-image-details.vue';
   import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
   import {
     toProductImageMedia,
@@ -523,7 +538,7 @@
   });
 
   const mediaRejectables = computed(() => [
-    { property: 'images', label: 'تصاویر' },
+    { property: 'images', label: 'همه تصاویر' },
     ...(product.value?.videos?.length
       ? [{ property: 'videos', label: 'ویدیوها' }]
       : []),
@@ -568,6 +583,15 @@
       message: '',
     });
   };
+
+  // One image: `images.<image id>` (the server builds rejectionKey the same way)
+  const toggleImageRejection = (detail) =>
+    toggleRejection({
+      property: detail.rejectionKey,
+      label: `تصویر ${(detail.index + 1).toLocaleString('fa-IR')}${
+        detail.isMain ? ' (اصلی)' : ''
+      }`,
+    });
 
   const hasEmptyRejectionMessage = computed(() =>
     rejectionReasons.value.some((reason) => !reason.message.trim()),
