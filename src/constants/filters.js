@@ -20,6 +20,12 @@ export const PRODUCT_FILTER_ITEMS = [
     key: 'status',
     value: 'pending',
   },
+  {
+    label: 'تصویر نیازمند بررسی',
+    type: 'toggle',
+    key: 'needsReview',
+    value: 'true',
+  },
 ];
 
 // Toggles sharing a key act as a single choice; values match GET /admin/brands

@@ -28,10 +28,12 @@
     <template v-else>
       <section class="product-variants__product">
         <img
-          v-if="product.images?.main"
-          :src="product.images.main"
-          :alt="product.titleFa"
+          :src="getProductImage(product.images?.main, 'sm')"
+          :alt="getProductImageAlt(product.images?.main, product.titleFa)"
+          width="160"
+          height="160"
           class="product-variants__image"
+          @error="onProductImageError"
         />
 
         <div class="product-variants__product-info">
@@ -175,6 +177,11 @@
 
 <script setup>
   import { computed, onMounted, ref } from 'vue';
+  import {
+    getProductImage,
+    getProductImageAlt,
+    onProductImageError,
+  } from '@/utilities/product-image.utilities';
   import { useRoute, useRouter } from 'vue-router';
   import { usePromise } from '@/composables';
   import {

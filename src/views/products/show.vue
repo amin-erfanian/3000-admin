@@ -12,6 +12,13 @@
           ({{ product.titleEn }})
         </span>
         <ProductStatusBadge :status="product.status || 'draft'" />
+        <span
+          v-if="needsReview"
+          class="product-details__review-badge"
+          title="یکی از تصاویر این کالا ممکن است تار یا کم‌کیفیت باشد"
+        >
+          تصویر نیازمند بررسی
+        </span>
         <BaseButton
           size="small"
           class="product-details__delete-button"
@@ -276,6 +283,10 @@
   import RejectToggle from '@/components/general/reject-toggle.vue';
   import ConfirmationModal from '@/components/general/confirmation-modal.vue';
   import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
+  import {
+    toProductImageMedia,
+    productNeedsReview,
+  } from '@/utilities/product-image.utilities';
 
   const route = useRoute();
   const router = useRouter();
@@ -596,22 +607,11 @@
 
   // media
 
-  const imageMedia = computed(() => {
-    const mainImage = product.value?.images?.main;
-    const galleryImages = product.value?.images?.gallery || [];
+  const imageMedia = computed(() =>
+    toProductImageMedia(product.value?.images, product.value?.titleFa || 'تصویر کالا'),
+  );
 
-    return [mainImage, ...galleryImages]
-      .filter(Boolean)
-      .map((image) => ({
-        type: 'image',
-        src: image,
-        title:
-          typeof image === 'string'
-            ? 'تصویر کالا'
-            : image.titleFa || image.titleEn || 'تصویر کالا',
-      }))
-      .filter((item) => item.src);
-  });
+  const needsReview = computed(() => productNeedsReview(product.value?.images));
 
   const videoMedia = computed(() => {
     if (!Array.isArray(product.value?.videos)) return [];
@@ -665,6 +665,16 @@
       @include typography(title-medium);
       color: var(--palette-text-on-main-10);
       margin: 0;
+    }
+
+&__review-badge {
+      @include typography(label-medium);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: #8a5a00;
+      background: #fff4d6;
+      border: 1px solid #f0d58a;
     }
 
     &__subtitle {

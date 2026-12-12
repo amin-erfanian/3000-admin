@@ -8,6 +8,14 @@
         ({{ product.titleEn }})
       </span>
 
+      <span
+        v-if="needsReview"
+        class="product-details-card__review-badge"
+        title="یکی از تصاویر این کالا ممکن است تار یا کم‌کیفیت باشد"
+      >
+        تصویر نیازمند بررسی
+      </span>
+
       <ProductStatusBadge :status="product.status || 'draft'" />
     </div>
 
@@ -185,6 +193,10 @@
   import ProductMediaSlider from '@/components/general/product-media-slider.vue';
   import ReferencePriceModal from '@/components/general/reference-price-modal.vue';
   import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
+  import {
+    toProductImageMedia,
+    productNeedsReview,
+  } from '@/utilities/product-image.utilities';
 
   const props = defineProps({
     product: {
@@ -224,22 +236,11 @@
     formatDimensions(props.product.packagedDimensions),
   );
 
-  const imageMedia = computed(() => {
-    const mainImage = props.product.images?.main;
-    const galleryImages = props.product.images?.gallery;
+  const imageMedia = computed(() =>
+    toProductImageMedia(props.product.images, props.product.titleFa || 'تصویر کالا'),
+  );
 
-    return [mainImage, ...galleryImages]
-      .filter(Boolean)
-      .map((image) => ({
-        type: 'image',
-        src: image,
-        title:
-          typeof image === 'string'
-            ? 'تصویر کالا'
-            : image.titleFa || image.titleEn || 'تصویر کالا',
-      }))
-      .filter((item) => item.src);
-  });
+  const needsReview = computed(() => productNeedsReview(props.product.images));
 
   const videoMedia = computed(() => {
     if (!Array.isArray(props.product.videos)) return [];
@@ -299,6 +300,16 @@
       @include typography(title-medium);
       color: var(--palette-text-on-main-10);
       margin: 0;
+    }
+
+&__review-badge {
+      @include typography(label-medium);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: #8a5a00;
+      background: #fff4d6;
+      border: 1px solid #f0d58a;
     }
 
     &__meta-id {

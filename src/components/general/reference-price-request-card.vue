@@ -21,11 +21,13 @@
     <div class="price-request-card__content">
       <div class="price-request-card__media">
         <img
-          v-if="product.images?.main"
-          :src="product.images.main"
-          :alt="product.titleFa || 'تصویر کالا'"
+          :src="getProductImage(product.images?.main, 'sm')"
+          :alt="getProductImageAlt(product.images?.main, product.titleFa || 'تصویر کالا')"
+          width="160"
+          height="160"
+          loading="lazy"
+          @error="onProductImageError"
         />
-        <span v-else>بدون تصویر</span>
       </div>
 
       <div class="price-request-card__requests">
@@ -118,6 +120,11 @@
 
 <script setup>
   import { computed, ref } from 'vue';
+  import {
+    getProductImage,
+    getProductImageAlt,
+    onProductImageError,
+  } from '@/utilities/product-image.utilities';
 
   import BaseButton from '@/components/common/base/base-button.vue';
   import BaseCheckbox from '@/components/common/base/base-checkbox.vue';

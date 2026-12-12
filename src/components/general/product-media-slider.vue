@@ -24,6 +24,9 @@
           <img
             :src="normalizedMedia[currentIndex].src"
             :alt="normalizedMedia[currentIndex].title"
+            :width="normalizedMedia[currentIndex].width"
+            :height="normalizedMedia[currentIndex].height"
+            @error="onProductImageError"
           />
 
           <span
@@ -60,7 +63,14 @@
           type="button"
           @click="goTo(index)"
         >
-          <img :src="item.src" :alt="item.title" />
+          <img
+            :src="item.thumb || item.src"
+            :alt="item.title"
+            width="64"
+            height="64"
+            loading="lazy"
+            @error="onProductImageError"
+          />
           <span
             v-if="item.type === 'video'"
             class="product-media-slider__play product-media-slider__play--thumb"
@@ -103,8 +113,14 @@
             <div class="product-media-slider__lightbox-main">
               <img
                 v-if="normalizedMedia[currentIndex]?.type === 'image'"
-                :src="normalizedMedia[currentIndex]?.src"
+                :src="
+                  normalizedMedia[currentIndex]?.full ||
+                  normalizedMedia[currentIndex]?.src
+                "
                 :alt="normalizedMedia[currentIndex]?.title"
+                :width="normalizedMedia[currentIndex]?.width"
+                :height="normalizedMedia[currentIndex]?.height"
+                @error="onProductImageError"
               />
 
               <video
@@ -141,7 +157,14 @@
               type="button"
               @click="goTo(index)"
             >
-              <img :src="item.src" :alt="item.title" />
+              <img
+                :src="item.thumb || item.src"
+                :alt="item.title"
+                width="64"
+                height="64"
+                loading="lazy"
+                @error="onProductImageError"
+              />
               <span
                 v-if="item.type === 'video'"
                 class="product-media-slider__play product-media-slider__play--thumb"
@@ -157,6 +180,7 @@
 </template>
 
 <script setup>
+  import { onProductImageError } from '@/utilities/product-image.utilities';
   import { computed, ref, watch } from 'vue';
 
   import BaseIcon from '../common/base/base-icon.vue';
