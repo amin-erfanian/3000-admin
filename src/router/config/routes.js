@@ -100,6 +100,16 @@ const ROUTES = [
     },
   },
   {
+    name: 'info-banks',
+    path: '/info-banks',
+    component: () => import('@/views/info-banks/index.vue'),
+    meta: {
+      layout: 'main',
+      title: 'بانک اطلاعات',
+      authRequired: true,
+    },
+  },
+  {
     name: 'process',
     path: '/process',
     component: () => import('@/views/process/index.vue'),

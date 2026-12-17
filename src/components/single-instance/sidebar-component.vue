@@ -76,6 +76,11 @@
       link: '/warranties',
     },
     {
+      label: 'بانک اطلاعات',
+      icon: 'list',
+      link: '/info-banks',
+    },
+    {
       label: 'هزینه پردازش',
       icon: 'process',
       link: '/process',

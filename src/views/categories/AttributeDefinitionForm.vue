@@ -99,8 +99,25 @@
     </div>
 
     <div v-if="hasOptions" class="options-row">
-      <div class="options-title">گزینه‌ها</div>
-      <div class="options-list">
+      <div class="options-header">
+        <div class="options-title">گزینه‌ها</div>
+        <select v-model="bankId" class="type-select options-source">
+          <option value="">وارد کردن دستی</option>
+          <option v-for="bank in banks" :key="bank._id" :value="bank._id">
+            از بانک اطلاعات: {{ bank.title }}
+          </option>
+        </select>
+      </div>
+      <p v-if="selectedBank" class="options-bank-note">
+        گزینه‌ها عنوان {{ selectedBank.activeItemCount }} مورد فعال بانک «{{
+          selectedBank.title
+        }}» هستند و با تغییر بانک به‌روز می‌شوند.
+        <router-link to="/info-banks" target="_blank">مدیریت بانک‌ها</router-link>
+      </p>
+      <p v-else-if="bankId && banksLoading" class="options-bank-note">
+        در حال بارگذاری بانک‌ها...
+      </p>
+      <div v-else class="options-list">
         <div
           v-for="(option, index) in options"
           :key="index"
@@ -151,6 +168,8 @@
     ATTRIBUTE_TYPE_OPTIONS,
     OPTION_TYPES,
   } from '@/constants/attribute.constants';
+  import { usePromise } from '@/composables';
+  import { getInfoBanks } from '@/services/info-bank.service';
 
   const props = defineProps({
     // The attribute being edited; null to create one
@@ -200,6 +219,28 @@
 
   const hasOptions = computed(() => OPTION_TYPES.includes(type.value));
 
+  // The بانک اطلاعات the options come from ('' when typed by hand). The attribute may
+  // come with its bank populated or as an id.
+  const bankId = ref(initial.value.bank?._id ?? initial.value.bank ?? '');
+  const {
+    data: bankList,
+    loading: banksLoading,
+    execute: fetchBanks,
+  } = usePromise(getInfoBanks);
+  const banks = computed(() => bankList.value ?? []);
+  const selectedBank = computed(() =>
+    banks.value.find((bank) => bank._id === bankId.value),
+  );
+  const usesBank = computed(() => hasOptions.value && !!bankId.value);
+
+  watch(
+    hasOptions,
+    (value) => {
+      if (value && !bankList.value) fetchBanks();
+    },
+    { immediate: true },
+  );
+
   // Option types always show at least one option row
   watch(
     hasOptions,
@@ -246,8 +287,9 @@
     const cleanOptions = [
       ...new Set(options.value.map((option) => option.trim()).filter(Boolean)),
     ];
-    if (hasOptions.value && !cleanOptions.length) {
-      optionsError.value = 'برای نوع انتخابی حداقل یک گزینه وارد کنید.';
+    if (hasOptions.value && !usesBank.value && !cleanOptions.length) {
+      optionsError.value =
+        'برای نوع انتخابی حداقل یک گزینه وارد کنید یا بانک اطلاعات را انتخاب کنید.';
       return;
     }
     if (!valid) return;
@@ -260,7 +302,9 @@
       type: type.value,
       unit: type.value === 'number' ? unit.value.trim() : '',
       placeholder: placeholder.value?.trim() || '',
-      options: hasOptions.value ? cleanOptions : [],
+      // With a bank the server fills the options from it
+      bank: usesBank.value ? bankId.value : null,
+      options: hasOptions.value && !usesBank.value ? cleanOptions : [],
       showToBuyer: showToBuyer.value,
       ...(isEdit.value && { isActive: isActive.value }),
     });
@@ -396,10 +440,33 @@
     border-radius: 8px;
   }
 
+  .options-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
   .options-title {
     font-size: 13px;
     font-weight: 600;
     color: #374151;
+  }
+
+  .options-source {
+    width: auto;
+    min-width: 220px;
+  }
+
+  .options-bank-note {
+    font-size: 12px;
+    color: #1e40af;
+  }
+
+  .options-bank-note a {
+    margin-inline-start: 6px;
+    color: #2563eb;
   }
 
   .options-list {

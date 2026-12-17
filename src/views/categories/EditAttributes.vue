@@ -167,13 +167,22 @@
                       ({{ link.attribute.unit }})
                     </template>
                   </span>
-                  <span
-                    v-for="option in link.attribute.options"
-                    :key="option"
-                    class="badge"
-                  >
-                    {{ option }}
+                  <!-- A bank's options can run to hundreds: name the bank instead -->
+                  <span v-if="link.attribute.bank" class="badge badge-bank">
+                    بانک اطلاعات: {{ link.attribute.bank.title ?? '' }} ({{
+                      link.attribute.options.length
+                    }}
+                    گزینه)
                   </span>
+                  <template v-else>
+                    <span
+                      v-for="option in link.attribute.options"
+                      :key="option"
+                      class="badge"
+                    >
+                      {{ option }}
+                    </span>
+                  </template>
                 </div>
               </div>
 
@@ -777,6 +786,11 @@
   .badge-off {
     background: #fee2e2;
     color: #991b1b;
+  }
+
+  .badge-bank {
+    background: #ede9fe;
+    color: #5b21b6;
   }
 
   .settings {

@@ -20,6 +20,8 @@ export const COLUMNS = [
   { field: 'header', title: 'گروه', aliases: ['header', 'هدر'] },
   { field: 'type', title: 'نوع', aliases: ['type'] },
   { field: 'options', title: 'گزینه‌ها', aliases: ['options'] },
+  // Key of the بانک اطلاعات a select takes its options from, e.g. countries
+  { field: 'bank', title: 'بانک اطلاعات', aliases: ['bank'] },
   { field: 'unit', title: 'واحد', aliases: ['unit'] },
   { field: 'placeholder', title: 'پلیس‌هولدر', aliases: ['placeholder'] },
   { field: 'showToBuyer', title: 'نمایش به خریدار', aliases: ['showToBuyer'] },
@@ -203,8 +205,16 @@ export const parseRows = (rows, finalCategoryIds) => {
       );
     }
 
+    // A bank gives the options; checked by the server
+    const bank = cell(row, 'bank');
+    if (bank && !OPTION_TYPES.includes(type)) {
+      return fail(
+        `ویژگی «${label}» از نوع ${ATTRIBUTE_TYPE[type]} است و بانک اطلاعات ندارد؛ فقط انتخابی و چندانتخابی.`,
+      );
+    }
+
     // Options share one cell, separated by commas (Latin "," or Persian "،")
-    const options = OPTION_TYPES.includes(type)
+    const options = OPTION_TYPES.includes(type) && !bank
       ? [
           ...new Set(
             cell(row, 'options')
@@ -214,8 +224,10 @@ export const parseRows = (rows, finalCategoryIds) => {
           ),
         ]
       : [];
-    if (OPTION_TYPES.includes(type) && !options.length) {
-      return fail(`ویژگی «${label}» از نوع انتخابی است و حداقل یک گزینه لازم دارد.`);
+    if (OPTION_TYPES.includes(type) && !bank && !options.length) {
+      return fail(
+        `ویژگی «${label}» از نوع انتخابی است و حداقل یک گزینه یا بانک اطلاعات لازم دارد.`,
+      );
     }
     if (filterable && !FILTERABLE_TYPES.includes(type)) {
       return fail(
@@ -230,6 +242,7 @@ export const parseRows = (rows, finalCategoryIds) => {
       header: cell(row, 'header'),
       type,
       options,
+      bank,
       unit: type === 'number' ? cell(row, 'unit') : '',
       placeholder: cell(row, 'placeholder'),
       showToBuyer,
