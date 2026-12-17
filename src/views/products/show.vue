@@ -299,6 +299,7 @@
   import ConfirmationModal from '@/components/general/confirmation-modal.vue';
   import ProductImageDetails from '@/components/general/product-image-details.vue';
   import { PRODUCT_ORIGIN_LABELS } from '@/constants/product.constants';
+  import { publicIdLabel } from '@/constants/public-id.constants';
   import {
     toProductImageMedia,
     productNeedsReview,
@@ -430,7 +431,14 @@
           { property: 'titleFa', label: 'عنوان فارسی', value: p.titleFa },
           { property: 'titleEn', label: 'عنوان انگلیسی', value: p.titleEn },
           { property: 'code', label: 'کد کالا', value: p.code },
-          { property: 'pid', label: 'شناسه کالا', value: p.pid },
+          {
+            property: 'pid',
+            label: 'شناسه کالا',
+            // A public ID with its description and type; an ID with no PublicId is a private one
+            value: p.publicId
+              ? `شناسه عمومی: ${publicIdLabel(p.publicId)}`
+              : p.pid && `شناسه خصوصی: ${p.pid}`,
+          },
           { property: 'model', label: 'مدل کالا', value: p.model },
           {
             property: 'origin',

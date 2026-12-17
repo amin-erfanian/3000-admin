@@ -11,6 +11,12 @@ export const getPublicIdCategoryLinks = () => {
   return http.get('/admin/public-ids/category-links');
 };
 
+// The category whose public IDs sellers get for `categoryId`: itself or the nearest one above
+// it with public IDs. { _id, titleFa, inherited, count } or null
+export const getPublicIdSource = (categoryId) => {
+  return http.get(`/admin/public-ids/source/${categoryId}`);
+};
+
 // payload: { id, description, vat, taxable, type, categories: [category id], isActive }
 export const createPublicId = (payload) => {
   return http.post('/admin/public-ids', payload);

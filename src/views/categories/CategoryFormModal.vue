@@ -149,6 +149,14 @@
           <div class="form-grid__field form-grid__field--full public-ids">
             <BaseLabel label="شناسه‌های عمومی" />
             <PublicIdPicker v-model="publicIds" :loading="publicIdsLoading" />
+            <p
+              v-if="!publicIds.length && !publicIdsLoading && parentSource"
+              class="public-ids__inherited"
+            >
+              این دسته‌بندی شناسه عمومی ندارد؛ فروشنده شناسه‌های دسته‌بندی «{{
+                parentSource.titleFa
+              }}» ({{ parentSource.count }} شناسه) را می‌بیند.
+            </p>
           </div>
 
           <div class="form-grid__field form-grid__field--full checkbox">
@@ -186,7 +194,10 @@
   import BaseLabel from '@/components/common/base/base-label.vue';
   import BaseSelect from '@/components/common/base/base-select.vue';
   import { createCategory, updateCategory } from '@/services/category.service';
-  import { getPublicIds } from '@/services/public-id.service';
+  import {
+    getPublicIds,
+    getPublicIdSource,
+  } from '@/services/public-id.service';
   import PublicIdPicker from './PublicIdPicker.vue';
   import {
     CATEGORY_TYPE,
@@ -256,6 +267,18 @@
   const publicIdsLoaded = ref(false);
   const { loading: publicIdsLoading, execute: fetchPublicIds } =
     usePromise(getPublicIds);
+
+  // A category without public IDs of its own uses those of the nearest category above it
+  // that has some: that category, shown while the list here is empty
+  const parentSource = ref(null);
+  const loadParentSource = async (parentId) => {
+    parentSource.value = null;
+    if (!parentId) return;
+    const source = await getPublicIdSource(parentId).catch(() => null);
+    const currentParent =
+      props.category?.parent?._id ?? props.category?.parent ?? props.parentId;
+    if (String(currentParent) === String(parentId)) parentSource.value = source;
+  };
 
   const loadPublicIds = async (categoryId) => {
     const page = await fetchPublicIds({ category: categoryId, limit: 500 });
@@ -343,6 +366,9 @@
         publicIds.value = [];
         publicIdsLoaded.value = false;
         loadPublicIds(props.category._id);
+        loadParentSource(
+          props.category.parent?._id ?? props.category.parent ?? null,
+        );
       } else {
         titleFa.value = '';
         titleEn.value = '';
@@ -354,6 +380,7 @@
         image.value = '';
         publicIds.value = [];
         publicIdsLoaded.value = true;
+        loadParentSource(props.parentId);
       }
     },
   );
@@ -657,6 +684,12 @@
       font-size: 12px;
       color: #6b7280;
     }
+  }
+
+  .public-ids__inherited {
+    margin: 0;
+    font-size: 12px;
+    color: #1e40af;
   }
 
   .error {

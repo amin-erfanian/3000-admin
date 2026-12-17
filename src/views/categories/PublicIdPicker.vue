@@ -1,15 +1,23 @@
 <template>
   <div class="public-id-picker">
-    <div v-if="modelValue.length" class="public-id-picker__chips">
-      <span
+    <div v-if="modelValue.length" class="public-id-picker__selected">
+      <div
         v-for="publicId in modelValue"
         :key="publicId.id"
-        class="public-id-picker__chip"
-        :title="publicId.description"
+        class="public-id-picker__row"
       >
         <bdi class="public-id-picker__mono">{{ publicId.id }}</bdi>
+        <span
+          class="public-id-picker__description"
+          :title="publicId.description"
+        >
+          {{ publicId.description || '—' }}
+        </span>
         <span v-if="publicId.type" class="public-id-picker__type">
           {{ PUBLIC_ID_TYPE[publicId.type] }}
+        </span>
+        <span v-if="publicId.isActive === false" class="public-id-picker__type">
+          غیرفعال
         </span>
         <button
           type="button"
@@ -19,7 +27,7 @@
         >
           ×
         </button>
-      </span>
+      </div>
     </div>
     <span v-else-if="!loading" class="public-id-picker__hint">
       شناسه‌ای انتخاب نشده است.
@@ -136,14 +144,24 @@
       gap: space(1);
     }
 
-    &__chip {
+    &__selected {
+      max-height: 240px;
+      overflow-y: auto;
+      border: 1px solid rgba(var(--palette-primary-rgb), 0.25);
+      border-radius: $radius-1x;
+      background: rgba(var(--palette-primary-rgb), 0.04);
+    }
+
+    &__row {
       @include flex($align: center);
-      gap: space(1);
-      padding: 2px space(2);
-      border-radius: 999px;
-      background: rgba(var(--palette-primary-rgb), 0.12);
-      color: var(--palette-primary);
-      @include typography(label-small);
+      gap: space(2);
+      padding: space(1.5) space(2);
+      @include typography(body-small);
+      color: var(--palette-text-on-main-10);
+
+      &:not(:last-child) {
+        border-bottom: 1px solid var(--palette-border-10);
+      }
     }
 
     &__mono {
@@ -160,13 +178,18 @@
     }
 
     &__remove {
-      padding: 0;
+      flex-shrink: 0;
+      padding: 0 space(1);
       border: none;
       background: none;
-      color: inherit;
+      color: var(--palette-text-on-main-30);
       cursor: pointer;
       font-size: 16px;
       line-height: 1;
+
+      &:hover {
+        color: var(--palette-error);
+      }
     }
 
     &__search {
