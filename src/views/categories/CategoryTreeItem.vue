@@ -31,7 +31,12 @@
             class="btn-icon add"
           />
         </BaseTooltip>
-        <BaseTooltip class="action-btn" text="ویژگی‌ها">
+        <!-- Only final categories have attributes (no type means final) -->
+        <BaseTooltip
+          v-if="(category.type ?? 'final') === 'final'"
+          class="action-btn"
+          text="ویژگی‌ها"
+        >
           <BaseIcon
             iconName="list"
             @click="$emit('attributes', category)"

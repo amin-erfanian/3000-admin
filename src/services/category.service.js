@@ -55,8 +55,9 @@ export async function updateCategory(id, data) {
   return http.put(`/admin/categories/${id}`, data);
 }
 
-export async function replaceCategoryAttributes(id, attributes) {
-  return http.put(`/admin/categories/${id}/attributes`, { attributes });
+// attributes: [{ attribute, required, filterable, isMain, order }]; headers: group order
+export async function replaceCategoryAttributes(id, attributes, headers) {
+  return http.put(`/admin/categories/${id}/attributes`, { attributes, headers });
 }
 
 export async function deleteCategory(id) {

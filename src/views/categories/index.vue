@@ -73,9 +73,25 @@
 
         <div class="modal-body">
           <p class="excel-modal-hint">
-            ابتدا فایل نمونه را دانلود کنید؛ این فایل شامل نام و شناسه
-            دسته‌بندی‌ها است. پس از تکمیل ستون‌های ویژگی، فایل را بارگذاری کنید.
+            ابتدا فایل نمونه را دانلود کنید؛ این فایل یک سطر برای هر دسته‌بندی
+            نهایی دارد. برای هر ویژگی یک سطر در دسته‌بندی آن بنویسید (برای
+            ویژگی‌های بیشتر، سطر دسته‌بندی را تکرار کنید) و فایل را بارگذاری
+            کنید.
           </p>
+          <ul class="excel-modal-hint">
+            <li>
+              نوع: متنی، عددی، انتخابی، چندانتخابی، بله/خیر یا تاریخ. گزینه‌ها
+              را با ویرگول جدا کنید؛ واحد فقط برای نوع عددی است.
+            </li>
+            <li>
+              اجباری بودن، قابل فیلتر، مشخصات اصلی و نمایش به خریدار: بله یا
+              خیر. ترتیب: عدد، ترتیب ویژگی در گروه خودش.
+            </li>
+            <li>
+              کلیدی که قبلاً ثبت شده دوباره ساخته نمی‌شود و فقط به دسته‌بندی‌ها
+              متصل می‌شود.
+            </li>
+          </ul>
           <div class="excel-modal-actions">
             <button @click="downloadExcelTemplate" class="btn-primary">
               دانلود فایل نمونه اکسل
@@ -140,10 +156,15 @@
   import { usePromise } from '@/composables';
   import { deleteCategory, getCategoryTree } from '@/services/category.service';
   import { createAttributesBatch } from '@/services/attribute.service';
+  import {
+    parseRows as parseAttributeRows,
+    writeTemplate as writeAttributeTemplate,
+  } from './attribute-batch-excel';
 
   const router = useRouter();
 
   // --- Excel batch import (ثبت تجمیعی ویژگی‌ها) ---
+  // File format and parsing: ./attribute-batch-excel.js
   const excelInput = ref(null);
   const showExcelModal = ref(false);
   const {
@@ -151,21 +172,6 @@
     error: importError,
     execute: createAttributesBatchPromise,
   } = usePromise(createAttributesBatch);
-
-  // Header of the downloaded preset file. The category columns are
-  // pre-filled per category; the attribute columns are filled by the user.
-  const EXCEL_TEMPLATE_HEADERS = [
-    'نام دسته بندی',
-    'شناسه دسته‌بندی',
-    'key',
-    'label',
-    'header',
-    'type',
-    'options',
-    'placeholder',
-    'required',
-    'showToBuyer',
-  ];
 
   const openExcelModal = () => {
     showExcelModal.value = true;
@@ -175,7 +181,7 @@
     showExcelModal.value = false;
   };
 
-  // Flatten the category tree into a list of { id, title } rows.
+  // Flatten the category tree into a list of categories.
   const flattenCategories = (categories, acc = []) => {
     for (const category of categories) {
       acc.push(category);
@@ -186,56 +192,18 @@
     return acc;
   };
 
+  // Only final categories have attributes (no type means final)
+  const finalCategories = () =>
+    flattenCategories(data.value || []).filter(
+      (category) => (category.type ?? 'final') === 'final',
+    );
+
   const downloadExcelTemplate = () => {
-    const rows = flattenCategories(data.value || []).map((category) => ({
-      'نام دسته بندی': category.titleFa,
-      'شناسه دسته‌بندی': category._id,
-      key: '',
-      label: '',
-      header: '',
-      type: '',
-      options: '',
-      placeholder: '',
-      required: '',
-      showToBuyer: '',
-    }));
-
-    const sheet = XLSX.utils.json_to_sheet(rows, {
-      header: EXCEL_TEMPLATE_HEADERS,
-    });
-    const workbook = XLSX.utils.book_new();
-    workbook.Workbook = { Views: [{ RTL: true }] };
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Attributes');
-    XLSX.writeFile(workbook, 'attributes-template.xlsx');
+    writeAttributeTemplate(finalCategories(), 'attributes-template.xlsx');
   };
 
-  // Persian header names of the first row in the excel file
-  // const EXCEL_COLUMNS = {
-  //   کلید: 'key',
-  //   عنوان: 'label',
-  //   دسته: 'header',
-  //   نوع: 'type',
-  //   گزینه‌ها: 'options',
-  //   پلیس‌هولدر: 'placeholder',
-  //   الزامی: 'required',
-  // };
-
-  const parseRequired = (value) => {
-    if (typeof value === 'boolean') return value;
-    const v = String(value ?? '')
-      .trim()
-      .toLowerCase();
-    return v === 'true' || v === 'بله' || v === '1' || v === 'yes';
-  };
-
-  // showToBuyer: 1 is true, 0 is false, an empty cell defaults to true.
-  // Returns null for any other value.
-  const parseShowToBuyer = (value) => {
-    const v = String(value ?? '').trim();
-    if (!v || v === '1') return true;
-    if (v === '0') return false;
-    return null;
-  };
+  // At most this many row errors are shown, one toast each
+  const MAX_SHOWN_ERRORS = 5;
 
   const onExcelFile = async (event) => {
     const file = event.target.files?.[0];
@@ -254,125 +222,18 @@
       return;
     }
 
-    if (!rows.length) {
-      toast.error('فایل اکسل خالی است.');
+    const finalIds = new Set(finalCategories().map((category) => category._id));
+    const { attributes, errors } = parseAttributeRows(rows, finalIds);
+    if (errors.length) {
+      errors
+        .slice(0, MAX_SHOWN_ERRORS)
+        .forEach((message) => toast.error(message, { autoClose: false }));
+      const more = errors.length - MAX_SHOWN_ERRORS;
+      if (more > 0) toast.error(`و ${more} خطای دیگر`, { autoClose: false });
       return;
     }
 
-    // Map headers to property names; unknown columns are ignored.
-    const headers = Object.keys(rows[0]);
-    const mapped = Object.fromEntries(
-      headers.map((h) => [String(h).trim(), h]).filter(([prop]) => prop),
-    );
-    // Match the showToBuyer column regardless of letter case.
-    const showToBuyerHeader = headers.find(
-      (h) => String(h).trim().toLowerCase() === 'showtobuyer',
-    );
-
-    if (
-      !mapped['شناسه دسته‌بندی'] ||
-      !mapped.key ||
-      !mapped.label ||
-      !mapped.type
-    ) {
-      toast.error(
-        'ستون‌های «شناسه دسته‌بندی»، «key»، «label» و «type» در فایل اکسل الزامی هستند.',
-      );
-      return;
-    }
-
-    const attributesByKey = new Map();
-    const payload = [];
-
-    for (const [index, row] of rows.entries()) {
-      const categoryId = String(row[mapped['شناسه دسته‌بندی']] ?? '').trim();
-      const key = String(row[mapped.key] ?? '')
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, '_');
-      const label = String(row[mapped.label] ?? '').trim();
-      const type = String(row[mapped.type] ?? '')
-        .trim()
-        .toLowerCase();
-
-      // The template has one pre-filled row per category; rows where no
-      // attribute was entered are simply skipped.
-      if (!key && !label && !type) continue;
-
-      // Repetitive keys are allowed: the attribute is created once and
-      // assigned to every category it appears for.
-      const existing = attributesByKey.get(key);
-      if (existing) {
-        if (categoryId && !existing.categoryIds.includes(categoryId)) {
-          existing.categoryIds.push(categoryId);
-        }
-        continue;
-      }
-
-      if (!categoryId) {
-        toast.error(`سطر ${index + 2}: «شناسه دسته‌بندی» الزامی است.`);
-        return;
-      }
-      if (!key || !label) {
-        toast.error(`سطر ${index + 2}: «key» و «label» الزامی هستند.`);
-        return;
-      }
-
-      if (!['text', 'textarea', 'select'].includes(type)) {
-        toast.error(
-          `سطر ${index + 2}: نوع باید text، textarea یا select باشد.`,
-        );
-        return;
-      }
-
-      // Options live in a single cell, separated by commas
-      // (both Latin "," and Persian "،").
-      const options =
-        type === 'select'
-          ? String(row[mapped.options] ?? '')
-              .split(/[,،]/)
-              .map((option) => option.trim())
-              .filter(Boolean)
-          : [];
-
-      if (type === 'select' && !options.length) {
-        toast.error(
-          `سطر ${index + 2}: برای نوع select حداقل یک گزینه لازم است.`,
-        );
-        return;
-      }
-
-      const showToBuyer = showToBuyerHeader
-        ? parseShowToBuyer(row[showToBuyerHeader])
-        : true;
-      if (showToBuyer === null) {
-        toast.error(`سطر ${index + 2}: مقدار «showToBuyer» باید 0 یا 1 باشد.`);
-        return;
-      }
-
-      const attribute = {
-        key,
-        label,
-        header: mapped.header ? String(row[mapped.header] ?? '').trim() : '',
-        type,
-        options,
-        placeholder: mapped.placeholder
-          ? String(row[mapped.placeholder] ?? '').trim()
-          : '',
-        required: mapped.required ? parseRequired(row[mapped.required]) : false,
-        showToBuyer,
-        categoryIds: [categoryId],
-      };
-      attributesByKey.set(key, attribute);
-      payload.push(attribute);
-    }
-
-    if (!payload.length) {
-      toast.error('هیچ ویژگی برای ثبت در فایل اکسل یافت نشد.');
-      return;
-    }
-
-    const created = await createAttributesBatchPromise(payload);
+    const created = await createAttributesBatchPromise(attributes);
     if (!created) {
       // error handled by usePromise
       toast.error(
@@ -382,17 +243,15 @@
     }
 
     closeExcelModal();
+    await fetchCategories();
 
-    // Attributes whose keys already existed were not re-created — they were
-    // only assigned to their categories.
+    // Attributes whose keys already existed were not re-created — only linked to their categories.
     const existingCount = created.existingKeys?.length || 0;
-    if (existingCount > 0) {
-      toast.success(
-        `${created.count} ویژگی جدید ایجاد شد و ${existingCount} ویژگی موجود به دسته‌بندی‌ها متصل شد.`,
-      );
-    } else {
-      toast.success(`${created.count} ویژگی از اکسل وارد شد.`);
-    }
+    toast.success(
+      `${created.count} ویژگی جدید ایجاد شد` +
+        (existingCount ? `، ${existingCount} ویژگی موجود متصل شد` : '') +
+        ` و ویژگی‌های ${created.categoriesUpdated} دسته‌بندی به‌روز شد.`,
+    );
   };
 
   // Fetch categories

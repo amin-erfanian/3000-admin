@@ -197,6 +197,7 @@
   import BaseSkeleton from '@/components/common/base/base-skeleton.vue';
   import ProductStatusBadge from '@/components/general/product-status-badge.vue';
   import ReferencePriceModal from '@/components/general/reference-price-modal.vue';
+  import { VARIANT_CONDITION } from '@/constants/attribute.constants';
 
   const route = useRoute();
   const router = useRouter();
@@ -391,6 +392,18 @@
       { label: 'موجودی', value: formatNumber(variant.stock) },
       { label: 'حداکثر سفارش در سبد', value: formatNumber(variant.orderLimit) },
       { label: 'گارانتی', value: warrantyText(variant.warranty) },
+      {
+        label: 'وضعیت کالا',
+        value: VARIANT_CONDITION[variant.condition] ?? VARIANT_CONDITION.new,
+      },
+      {
+        label: 'تاریخ انقضا',
+        value: variant.expiry
+          ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(
+              new Date(variant.expiry),
+            )
+          : '—',
+      },
       { label: 'روش ارسال', value: shipmentText(shipment) },
       {
         label: 'مهلت تحویل به انبار',

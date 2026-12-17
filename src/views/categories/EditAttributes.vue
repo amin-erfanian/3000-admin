@@ -13,520 +13,249 @@
     <div v-if="loading" class="loading">در حال بارگذاری...</div>
 
     <div v-else-if="error" class="error">
-      خطا در بارگذاری دسته‌بندی: {{ error.message }}
+      خطا در بارگذاری دسته‌بندی: {{ errorMessage(error) }}
+    </div>
+
+    <div v-else-if="category && !isFinal" class="notice">
+      فقط دسته‌بندی‌های نهایی ویژگی دارند؛ این دسته‌بندی از نوع «{{
+        CATEGORY_TYPE[category.type]?.label ?? category.type
+      }}» است.
     </div>
 
     <template v-else-if="category">
       <div class="card">
         <div class="card-header">
           <h3>ویژگی‌ها</h3>
-          <div class="header-actions">
-            <button v-if="!showNewRow" @click="openNewRow" class="btn-primary">
-              <span class="icon">+</span>
-              افزودن ویژگی
-            </button>
-          </div>
+          <button v-if="!adding" @click="openAdd" class="btn-primary">
+            <span class="icon">+</span>
+            افزودن ویژگی
+          </button>
         </div>
 
         <p class="hint">
-          ویژگی‌ها در پنل فروشنده برای جمع‌آوری اطلاعات محصول استفاده می‌شوند.
+          ترتیب گروه‌ها و ترتیب ویژگی‌های هر گروه، ترتیب نمایش در فرم فروشنده و
+          صفحه کالا است. «اجباری»، «قابل فیلتر» و «مشخصات اصلی» فقط برای همین
+          دسته‌بندی است؛ ویرایش خود ویژگی در همه دسته‌بندی‌ها اعمال می‌شود.
         </p>
 
-        <div v-if="!attributes.length && !showNewRow" class="empty">
+        <!-- Add an attribute: pick one from the catalog or create a new one -->
+        <div v-if="adding" class="add-panel">
+          <AttributeDefinitionForm
+            v-if="creatingNew"
+            :headers="knownHeaders"
+            :busy="creating"
+            :error="errorMessage(createError)"
+            @submit="createAndAdd"
+            @cancel="creatingNew = false"
+          />
+          <template v-else>
+            <div class="add-search">
+              <input
+                v-model="search"
+                type="text"
+                placeholder="جستجوی ویژگی با کلید، عنوان یا شناسه"
+              />
+              <button class="btn-primary btn-sm" @click="creatingNew = true">
+                ساخت ویژگی جدید
+              </button>
+              <button class="btn-secondary btn-sm" @click="closeAdd">
+                بستن
+              </button>
+            </div>
+            <div class="catalog-list">
+              <div v-if="attributesLoading" class="catalog-empty">
+                در حال بارگذاری ویژگی‌ها...
+              </div>
+              <div v-else-if="!catalogResults.length" class="catalog-empty">
+                ویژگی‌ای یافت نشد.
+              </div>
+              <button
+                v-for="attribute in catalogResults"
+                v-else
+                :key="attribute._id"
+                class="catalog-option"
+                @click="addLink(attribute)"
+              >
+                <span class="value-mono">{{ attribute.key }}</span>
+                <span>{{ attribute.label }}</span>
+                <span class="muted">{{ typeLabel(attribute.type) }}</span>
+                <span class="muted">{{ attribute.header || 'بدون گروه' }}</span>
+                <span v-if="!attribute.isActive" class="badge badge-off">
+                  غیرفعال
+                </span>
+              </button>
+            </div>
+          </template>
+        </div>
+
+        <div v-if="!links.length && !adding" class="empty">
           هیچ ویژگی‌ای تعریف نشده است. روی «افزودن ویژگی» بزنید تا یکی اضافه
           کنید.
         </div>
 
-        <div v-else class="attributes-list">
-          <div
-            v-for="(attr, index) in attributes"
-            :key="attr.key"
-            class="attribute-row"
-            :class="{ 'table-new': isEditing(attr) }"
-          >
-            <!-- Inline edit row (replaces the display row) -->
-            <template v-if="isEditing(attr)">
-              <div class="form-row form-row-main">
-                <div class="col col-key" data-label="کلید">
-                  <div class="field-cell">
-                    <label class="field-label">کلید</label>
-                    <span class="value-mono">{{ editKey }}</span>
-                  </div>
-                </div>
-                <div class="col col-label" data-label="عنوان">
-                  <div class="field-cell">
-                    <label class="field-label">عنوان</label>
-                    <input
-                      v-model="editLabel"
-                      type="text"
-                      placeholder="عنوان نمایشی"
-                    />
-                    <span v-if="editLabelError" class="field-error">{{
-                      editLabelError
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col col-header" data-label="دسته">
-                  <div class="field-cell autocomplete">
-                    <label class="field-label">دسته</label>
-                    <input
-                      v-model="editHeader"
-                      type="text"
-                      placeholder="مثال: مشخصات فنی"
-                      @focus="openEditHeaderDropdown"
-                      @blur="showEditHeaderDropdown = false"
-                      @keydown.escape="showEditHeaderDropdown = false"
-                    />
-                    <div
-                      v-if="showEditHeaderDropdown"
-                      class="autocomplete-list autocomplete-list-sm"
-                    >
-                      <div v-if="headersLoading" class="autocomplete-empty">
-                        در حال بارگذاری دسته‌ها...
-                      </div>
-                      <div v-else-if="headersError" class="autocomplete-empty">
-                        خطا در بارگذاری دسته‌ها
-                      </div>
-                      <div
-                        v-else-if="!editHeaderSuggestions.length"
-                        class="autocomplete-empty"
-                      >
-                        دسته‌ای یافت نشد. مقدار را دستی وارد کنید.
-                      </div>
-                      <div
-                        v-for="header in editHeaderSuggestions"
-                        v-else
-                        :key="header"
-                        class="autocomplete-option"
-                        @mousedown.prevent="selectEditHeader(header)"
-                      >
-                        <span class="option-key">{{ header }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="form-row form-row-secondary">
-                <div class="col col-placeholder" data-label="پلیس‌هولدر">
-                  <div class="field-cell">
-                    <label class="field-label">پلیس‌هولدر</label>
-                    <input
-                      v-model="editPlaceholder"
-                      type="text"
-                      placeholder="مثال: مقدار را وارد کنید"
-                    />
-                  </div>
-                </div>
-                <div class="col col-type" data-label="نوع">
-                  <div class="field-cell">
-                    <label class="field-label">نوع</label>
-                    <select v-model="editType" class="type-select">
-                      <option value="text">متن</option>
-                      <option value="textarea">متن بلند</option>
-                      <option value="select">گزینش</option>
-                    </select>
-                    <span v-if="editOptionsError" class="field-error">{{
-                      editOptionsError
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col col-required" data-label="وضعیت">
-                  <div class="field-cell">
-                    <label class="field-label">وضعیت</label>
-                    <select v-model="editRequired" class="type-select">
-                      <option :value="true">الزامی</option>
-                      <option :value="false">اختیاری</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col col-show-in-buyer" data-label="نمایش به خریدار">
-                  <div class="field-cell">
-                    <label class="field-label">نمایش به خریدار</label>
-                    <label class="checkbox-box">
-                      <input type="checkbox" v-model="editShowToBuyer" />
-                    </label>
-                  </div>
-                </div>
-                <div class="col col-actions">
-                  <button
-                    @click="saveEdit(attr, index)"
-                    :disabled="updating"
-                    class="btn-primary btn-sm"
-                  >
-                    {{ updating ? 'در حال ویرایش...' : 'ویرایش' }}
-                  </button>
-                  <button @click="cancelEdit" class="btn-secondary btn-sm">
-                    انصراف
-                  </button>
-                </div>
-              </div>
-
-              <!-- Options editor for select-type attributes -->
-              <div v-if="editType === 'select'" class="options-row">
-                <div class="options-title">گزینه‌ها</div>
-                <div class="options-list">
-                  <div
-                    v-for="(option, optionIndex) in editOptions"
-                    :key="optionIndex"
-                    class="option-item"
-                  >
-                    <div class="field-cell">
-                      <input
-                        v-model="editOptions[optionIndex]"
-                        type="text"
-                        placeholder="مقدار گزینه"
-                        @blur="
-                          editOptions[optionIndex] =
-                            editOptions[optionIndex].trim()
-                        "
-                      />
-                      <span
-                        v-if="!editOptions[optionIndex].trim()"
-                        class="field-error"
-                      >
-                        مقدار گزینه الزامی است.
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      class="btn-option-remove"
-                      @click="removeEditOption(optionIndex)"
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-add-option"
-                    :disabled="!canAddEditOption"
-                    :title="
-                      canAddEditOption
-                        ? ''
-                        : 'ابتدا مقدار گزینه‌های فعلی را وارد کنید.'
-                    "
-                    @click="addEditOption"
-                  >
-                    + افزودن گزینه
-                  </button>
-                </div>
-              </div>
-            </template>
-
-            <!-- Display row: same form layout, read-only, with edit/delete actions -->
-            <template v-else>
-              <div class="form-row form-row-main">
-                <div class="col col-key" data-label="کلید">
-                  <div class="field-cell">
-                    <label class="field-label">کلید</label>
-                    <span class="value-mono">{{ attr.key }}</span>
-                  </div>
-                </div>
-                <div class="col col-label" data-label="عنوان">
-                  <div class="field-cell">
-                    <label class="field-label">عنوان</label>
-                    <span class="field-value">{{ attr.label }}</span>
-                  </div>
-                </div>
-                <div class="col col-header" data-label="دسته">
-                  <div class="field-cell">
-                    <label class="field-label">دسته</label>
-                    <span class="field-value">{{ attr.header || '—' }}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="form-row form-row-secondary">
-                <div class="col col-placeholder" data-label="پلیس‌هولدر">
-                  <div class="field-cell">
-                    <label class="field-label">پلیس‌هولدر</label>
-                    <span class="field-value">{{
-                      attr.placeholder || '—'
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col col-type" data-label="نوع">
-                  <div class="field-cell">
-                    <label class="field-label">نوع</label>
-                    <span class="field-value">{{ typeLabel(attr.type) }}</span>
-                  </div>
-                </div>
-                <div class="col col-required" data-label="وضعیت">
-                  <div class="field-cell">
-                    <label class="field-label">وضعیت</label>
-                    <span class="field-value">{{
-                      attr.required ? 'الزامی' : 'اختیاری'
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col col-show-in-buyer" data-label="نمایش به خریدار">
-                  <div class="field-cell">
-                    <label class="field-label">نمایش به خریدار</label>
-                    <label class="checkbox-box">
-                      <input
-                        type="checkbox"
-                        :checked="attr.showToBuyer"
-                        disabled
-                      />
-                    </label>
-                  </div>
-                </div>
-                <div class="col col-actions">
-                  <button
-                    class="btn-primary btn-sm"
-                    :disabled="removing"
-                    @click="startEdit(attr)"
-                  >
-                    ویرایش
-                  </button>
-                  <button
-                    class="btn-secondary btn-sm btn-delete"
-                    :style="
-                      removing ? 'opacity: 0.5; pointer-events: none;' : ''
-                    "
-                    @click="removeAttribute(index)"
-                  >
-                    حذف
-                  </button>
-                </div>
-              </div>
-
-              <!-- Options of a select-type attribute, shown below the main row -->
-              <div
-                v-if="attr.type === 'select' && attr.options?.length"
-                class="attribute-options"
+        <div
+          v-for="(group, groupIndex) in groups"
+          :key="group.header || '-'"
+          class="group"
+        >
+          <div class="group-header">
+            <h4>{{ group.header || 'بدون گروه' }}</h4>
+            <div v-if="group.header" class="move-buttons">
+              <button
+                class="btn-move"
+                title="انتقال گروه به بالا"
+                :disabled="groupIndex === 0"
+                @click="moveGroup(groupIndex, -1)"
               >
-                <div class="attribute-options-title">گزینه‌ها:</div>
-                <div class="attribute-options-list">
+                ▲
+              </button>
+              <button
+                class="btn-move"
+                title="انتقال گروه به پایین"
+                :disabled="groupIndex >= orderedHeaders.length - 1"
+                @click="moveGroup(groupIndex, 1)"
+              >
+                ▼
+              </button>
+            </div>
+          </div>
+
+          <div
+            v-for="(link, linkIndex) in group.links"
+            :key="link.attribute._id"
+            class="attribute-row"
+          >
+            <div class="attribute-main">
+              <div class="move-buttons vertical">
+                <button
+                  class="btn-move"
+                  title="بالا"
+                  :disabled="linkIndex === 0"
+                  @click="moveLink(group, linkIndex, -1)"
+                >
+                  ▲
+                </button>
+                <button
+                  class="btn-move"
+                  title="پایین"
+                  :disabled="linkIndex === group.links.length - 1"
+                  @click="moveLink(group, linkIndex, 1)"
+                >
+                  ▼
+                </button>
+              </div>
+
+              <div class="attribute-info">
+                <div class="attribute-title">
+                  <span class="order-number">{{ linkIndex + 1 }}</span>
+                  <strong>{{ link.attribute.label }}</strong>
+                  <span class="value-mono">{{ link.attribute.key }}</span>
+                  <span v-if="link.attribute.code" class="muted">
+                    {{ link.attribute.code }}
+                  </span>
+                  <span v-if="!link.attribute.isActive" class="badge badge-off">
+                    غیرفعال
+                  </span>
+                  <span v-if="!link.attribute.showToBuyer" class="badge">
+                    مخفی برای خریدار
+                  </span>
+                </div>
+                <div class="attribute-meta">
+                  <span class="badge badge-type">
+                    {{ typeLabel(link.attribute.type) }}
+                    <template v-if="link.attribute.unit">
+                      ({{ link.attribute.unit }})
+                    </template>
+                  </span>
                   <span
-                    v-for="option in attr.options"
+                    v-for="option in link.attribute.options"
                     :key="option"
-                    class="attribute-option-badge"
+                    class="badge"
                   >
                     {{ option }}
                   </span>
                 </div>
               </div>
-            </template>
-          </div>
 
-          <!-- Inline new attribute row -->
-          <div v-if="showNewRow" class="attribute-row table-new">
-            <div class="form-row form-row-main">
-              <div class="col col-key" data-label="کلید">
-                <div class="field-cell autocomplete">
-                  <label class="field-label">کلید</label>
-                  <input
-                    v-model="newKey"
-                    type="text"
-                    placeholder="کلید یکتای ذخیره سازی"
-                    @input="normalizeKey"
-                    @focus="openKeyDropdown"
-                    @blur="closeKeyDropdown"
-                    @keydown.escape="closeKeyDropdown"
-                  />
-                  <div v-if="showKeyDropdown" class="autocomplete-list">
-                    <div v-if="attributesLoading" class="autocomplete-empty">
-                      در حال بارگذاری ویژگی‌ها...
-                    </div>
-                    <div v-else-if="attributesError" class="autocomplete-empty">
-                      خطا در بارگذاری ویژگی‌ها
-                    </div>
-                    <div
-                      v-else-if="!keySuggestions.length"
-                      class="autocomplete-empty"
-                    >
-                      ویژگی‌ای یافت نشد. کلید را دستی وارد کنید.
-                    </div>
-                    <div
-                      v-for="attr in keySuggestions"
-                      v-else
-                      :key="attr.key"
-                      class="autocomplete-option"
-                      @mousedown.prevent="selectAttribute(attr)"
-                    >
-                      <span class="option-key">{{ attr.key }}</span>
-                      <span class="option-label">{{ attr.label }}</span>
-                    </div>
-                  </div>
-                  <span v-if="keyError" class="field-error">{{
-                    keyError
-                  }}</span>
-                </div>
-              </div>
-              <div class="col col-label" data-label="عنوان">
-                <div class="field-cell">
-                  <label class="field-label">عنوان</label>
-                  <input
-                    v-model="newLabel"
-                    type="text"
-                    placeholder="عنوان نمایشی"
-                  />
-                  <span v-if="labelError" class="field-error">{{
-                    labelError
-                  }}</span>
-                </div>
-              </div>
-              <div class="col col-header" data-label="دسته">
-                <div class="field-cell autocomplete">
-                  <label class="field-label">دسته</label>
-                  <input
-                    v-model="newHeader"
-                    type="text"
-                    placeholder="مثال: مشخصات فنی"
-                    @focus="openNewHeaderDropdown"
-                    @blur="showNewHeaderDropdown = false"
-                    @keydown.escape="showNewHeaderDropdown = false"
-                  />
-                  <div
-                    v-if="showNewHeaderDropdown"
-                    class="autocomplete-list autocomplete-list-sm"
-                  >
-                    <div v-if="headersLoading" class="autocomplete-empty">
-                      در حال بارگذاری دسته‌ها...
-                    </div>
-                    <div v-else-if="headersError" class="autocomplete-empty">
-                      خطا در بارگذاری دسته‌ها
-                    </div>
-                    <div
-                      v-else-if="!newHeaderSuggestions.length"
-                      class="autocomplete-empty"
-                    >
-                      دسته‌ای یافت نشد. مقدار را دستی وارد کنید.
-                    </div>
-                    <div
-                      v-for="header in newHeaderSuggestions"
-                      v-else
-                      :key="header"
-                      class="autocomplete-option"
-                      @mousedown.prevent="selectNewHeader(header)"
-                    >
-                      <span class="option-key">{{ header }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="form-row form-row-secondary">
-              <div class="col col-placeholder" data-label="پلیس‌هولدر">
-                <div class="field-cell">
-                  <label class="field-label">پلیس‌هولدر</label>
-                  <input
-                    v-model="newPlaceholder"
-                    type="text"
-                    placeholder="مثال: مقدار را وارد کنید"
-                  />
-                  <span v-if="placeholderError" class="field-error">{{
-                    placeholderError
-                  }}</span>
-                </div>
-              </div>
-              <div class="col col-type" data-label="نوع">
-                <div class="field-cell">
-                  <label class="field-label">نوع</label>
-                  <select v-model="newType" class="type-select">
-                    <option value="text">متن</option>
-                    <option value="textarea">متن بلند</option>
-                    <option value="select">گزینش</option>
-                  </select>
-                  <span v-if="optionsError" class="field-error">{{
-                    optionsError
-                  }}</span>
-                </div>
-              </div>
-              <div class="col col-required" data-label="وضعیت">
-                <div class="field-cell">
-                  <label class="field-label">وضعیت</label>
-                  <select v-model="newRequired" class="type-select">
-                    <option :value="true">الزامی</option>
-                    <option :value="false">اختیاری</option>
-                  </select>
-                </div>
-              </div>
-              <div class="col col-show-in-buyer" data-label="نمایش به خریدار">
-                <div class="field-cell">
-                  <label class="field-label">نمایش به خریدار</label>
-                  <label class="checkbox-box">
-                    <input type="checkbox" v-model="newShowToBuyer" />
-                  </label>
-                </div>
-              </div>
-              <div class="col col-actions">
-                <button
-                  @click="addAttribute"
-                  :disabled="creating"
-                  class="btn-primary btn-sm"
-                >
-                  {{ creating ? 'در حال افزودن...' : 'افزودن' }}
-                </button>
-                <button @click="cancelNewRow" class="btn-secondary btn-sm">
-                  انصراف
-                </button>
-              </div>
-            </div>
-
-            <!-- Options editor for select-type attributes -->
-            <div v-if="newType === 'select'" class="options-row">
-              <div class="options-title">گزینه‌ها</div>
-              <div class="options-list">
-                <div
-                  v-for="(option, index) in newOptions"
-                  :key="index"
-                  class="option-item"
-                >
-                  <div class="field-cell">
-                    <input
-                      v-model="newOptions[index]"
-                      type="text"
-                      placeholder="مقدار گزینه"
-                      @blur="touchOption(index)"
-                    />
-                    <span
-                      v-if="isOptionTouched(index) && !isOptionValid(index)"
-                      class="field-error"
-                    >
-                      مقدار گزینه الزامی است.
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn-option-remove"
-                    @click="removeOption(index)"
-                  >
-                    ×
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  class="btn-add-option"
-                  :disabled="!canAddOption"
+              <div class="settings">
+                <label class="checkbox-inline">
+                  <input v-model="link.required" type="checkbox" />
+                  اجباری
+                </label>
+                <label
+                  class="checkbox-inline"
+                  :class="{ disabled: !canFilter(link) }"
                   :title="
-                    canAddOption
+                    canFilter(link)
                       ? ''
-                      : 'ابتدا مقدار گزینه‌های فعلی را وارد کنید.'
+                      : 'فقط ویژگی‌های عددی، انتخابی، چندانتخابی و بله/خیر قابل فیلترند.'
                   "
-                  @click="addOption"
                 >
-                  + افزودن گزینه
+                  <input
+                    v-model="link.filterable"
+                    type="checkbox"
+                    :disabled="!canFilter(link)"
+                  />
+                  قابل فیلتر
+                </label>
+                <label class="checkbox-inline">
+                  <input v-model="link.isMain" type="checkbox" />
+                  مشخصات اصلی
+                </label>
+              </div>
+
+              <div class="row-actions">
+                <button
+                  class="btn-primary btn-sm"
+                  :disabled="editingId === link.attribute._id"
+                  @click="startEdit(link)"
+                >
+                  ویرایش
+                </button>
+                <button
+                  class="btn-secondary btn-sm btn-delete"
+                  @click="removeLink(link)"
+                >
+                  حذف
                 </button>
               </div>
             </div>
-          </div>
 
-          <div v-if="newRowError" class="row-error">{{ newRowError }}</div>
-          <div v-if="updateError" class="row-error">
-            {{ errorMessage(updateError) }}
-          </div>
-          <div v-if="createError" class="row-error">
-            {{ errorMessage(createError) }}
-          </div>
-          <div v-if="removeError" class="row-error">
-            {{ errorMessage(removeError) }}
+            <!-- Edit the attribute itself (catalog) -->
+            <template v-if="editingId === link.attribute._id">
+              <p class="usage-note">
+                <template v-if="usageLoading">در حال بررسی کاربرد...</template>
+                <template v-else-if="otherUsages.length">
+                  این ویژگی در {{ otherUsages.length }} دسته‌بندی دیگر هم استفاده
+                  شده ({{ otherUsages.map((c) => c.titleFa).join('، ') }}) و
+                  تغییرات در همه آنها اعمال می‌شود.
+                </template>
+                <template v-else>
+                  این ویژگی فقط در همین دسته‌بندی استفاده شده است.
+                </template>
+              </p>
+              <AttributeDefinitionForm
+                :initial="link.attribute"
+                :headers="knownHeaders"
+                :busy="updating"
+                :error="errorMessage(updateError)"
+                @submit="saveEdit(link, $event)"
+                @cancel="editingId = null"
+              />
+            </template>
           </div>
         </div>
       </div>
 
       <div class="footer">
-        <div v-if="saveError" class="error">{{ errorMessage(saveError) }}</div>
-        <button @click="save" :disabled="saving" class="btn-primary">
+        <span v-if="dirty" class="dirty-note">
+          تغییرات ذخیره نشده‌اند.
+        </span>
+        <button
+          @click="save"
+          :disabled="saving || !dirty"
+          class="btn-primary"
+        >
           {{ saving ? 'در حال ذخیره...' : 'ذخیره تغییرات' }}
         </button>
       </div>
@@ -535,22 +264,29 @@
 </template>
 
 <script setup>
-  import { ref, computed, watch, onMounted } from 'vue';
-  import { useRoute, useRouter } from 'vue-router';
-  import { useForm, useField } from 'vee-validate';
+  import { ref, computed, onMounted } from 'vue';
+  import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
   import { toast } from 'vue3-toastify';
   import BaseIcon from '@/components/common/base/base-icon.vue';
   import { usePromise } from '@/composables';
-  import { getCategory } from '@/services/category.service';
-
+  import {
+    getCategory,
+    replaceCategoryAttributes,
+  } from '@/services/category.service';
   import {
     getAttributes,
     getHeaders,
     createAttribute,
     updateAttribute,
-    attachCategoryAttributes,
-    removeCategoryAttribute,
+    getAttributeCategories,
   } from '@/services/attribute.service';
+  import { CATEGORY_TYPE } from '@/constants/category.constants';
+  import {
+    FILTERABLE_TYPES,
+    sortAttributeLinks,
+    typeLabel,
+  } from '@/constants/attribute.constants';
+  import AttributeDefinitionForm from './AttributeDefinitionForm.vue';
 
   const route = useRoute();
   const router = useRouter();
@@ -562,51 +298,33 @@
     execute: fetchCategory,
   } = usePromise(getCategory);
 
-  // All available attributes (for the key autocomplete)
   const {
     data: allAttributes,
     loading: attributesLoading,
-    error: attributesError,
     execute: fetchAttributes,
   } = usePromise(getAttributes);
 
-  // All available headers (for the header autocomplete)
-  const {
-    data: allHeaders,
-    loading: headersLoading,
-    error: headersError,
-    execute: fetchHeaders,
-  } = usePromise(getHeaders);
+  const { data: allHeaders, execute: fetchHeaders } = usePromise(getHeaders);
 
-  // Create attribute in the global catalog (POST /admin/attributes)
   const {
     loading: creating,
     error: createError,
     execute: createAttributePromise,
   } = usePromise(createAttribute);
 
-  // Create a batch of attributes in the global catalog (POST /admin/attributes/batch)
-
-  // Update an attribute in the global catalog (PUT /admin/attributes/:id)
   const {
     loading: updating,
     error: updateError,
     execute: updateAttributePromise,
   } = usePromise(updateAttribute);
 
-  // Attach attributes to this category (POST /category/:categoryId)
-  const {
-    loading: saving,
-    error: saveError,
-    execute: saveAttributes,
-  } = usePromise(attachCategoryAttributes);
+  const { loading: usageLoading, execute: fetchUsage } = usePromise(
+    getAttributeCategories,
+  );
 
-  // Remove an attribute from this category (DELETE /category/:categoryId/:attributeId)
-  const {
-    loading: removing,
-    error: removeError,
-    execute: detachAttribute,
-  } = usePromise(removeCategoryAttribute);
+  const { loading: saving, execute: saveAttributes } = usePromise(
+    replaceCategoryAttributes,
+  );
 
   const errorMessage = (err) =>
     err?.data?.message?.fa ||
@@ -614,434 +332,213 @@
     err?.message ||
     '';
 
-  // Local working copy of attributes
-  const attributes = ref([]);
+  // Categories saved before `type` existed have none; they count as final
+  const isFinal = computed(
+    () => (category.value?.type ?? 'final') === 'final',
+  );
 
-  // New attribute inline form (validated with vee-validate)
-  const showNewRow = ref(false);
-  const newRowError = ref(null);
-  const newHeader = ref('');
-  const newRequired = ref(true);
-  const newShowToBuyer = ref(true);
-  const newType = ref('text');
-  const newOptions = ref([]);
-  const optionsError = ref(null);
-  const touchedOptions = ref(new Set());
+  // The category's attribute links in display order:
+  // [{ attribute: {...definition}, required, filterable, isMain }]
+  const links = ref([]);
+  // Order of the attribute groups (headers); headers not listed come last
+  const headerOrder = ref([]);
 
-  // Select-type attributes always start with one empty option row.
-  watch(newType, (type) => {
-    if (type === 'select' && !newOptions.value.length) {
-      newOptions.value = [''];
-    }
+  // Headers in use, in display order. Ungrouped attributes ('') always come last.
+  const orderedHeaders = computed(() => {
+    const used = new Set(
+      links.value.map((link) => link.attribute.header || '').filter(Boolean),
+    );
+    const listed = headerOrder.value.filter((header) => used.has(header));
+    const unlisted = [...used].filter(
+      (header) => !headerOrder.value.includes(header),
+    );
+    return [...listed, ...unlisted];
   });
 
-  const isOptionValid = (index) =>
-    !!(newOptions.value[index] || '').trim().length;
+  const groups = computed(() => {
+    const headers = [...orderedHeaders.value];
+    if (links.value.some((link) => !link.attribute.header)) headers.push('');
+    return headers.map((header) => ({
+      header,
+      links: links.value.filter(
+        (link) => (link.attribute.header || '') === header,
+      ),
+    }));
+  });
 
-  // New option rows can only be added once every existing row has a value.
-  const canAddOption = computed(() =>
-    newOptions.value.every((_, index) => isOptionValid(index)),
+  // What the save sends; `order` is the position inside the group, from 1
+  const payload = computed(() => ({
+    attributes: groups.value.flatMap((group) =>
+      group.links.map((link, index) => ({
+        attribute: link.attribute._id,
+        required: link.required,
+        filterable: link.filterable && canFilter(link),
+        isMain: link.isMain,
+        order: index + 1,
+      })),
+    ),
+    headers: orderedHeaders.value,
+  }));
+
+  const savedSnapshot = ref('');
+  const dirty = computed(
+    () => !!category.value && JSON.stringify(payload.value) !== savedSnapshot.value,
   );
 
-  const touchOption = (index) => {
-    newOptions.value[index] = (newOptions.value[index] || '').trim();
-    touchedOptions.value.add(index);
+  const loadFrom = (data) => {
+    const sorted = sortAttributeLinks(
+      (data.attributes || []).filter((link) => link.attribute?._id),
+      data.headers || [],
+    );
+    links.value = sorted.map((link) => ({
+      attribute: link.attribute,
+      required: !!link.required,
+      filterable: !!link.filterable,
+      isMain: !!link.isMain,
+    }));
+    headerOrder.value = [...(data.headers || [])];
+    savedSnapshot.value = JSON.stringify(payload.value);
   };
 
-  const isOptionTouched = (index) => touchedOptions.value.has(index);
+  const canFilter = (link) => FILTERABLE_TYPES.includes(link.attribute.type);
 
-  // Key autocomplete state
-  const showKeyDropdown = ref(false);
+  // Headers for the header autocomplete: the catalog's and this category's
+  const knownHeaders = computed(() => [
+    ...new Set([...(allHeaders.value || []), ...orderedHeaders.value]),
+  ]);
 
-  // Header autocomplete state (a separate dropdown per form)
-  const showNewHeaderDropdown = ref(false);
-  const showEditHeaderDropdown = ref(false);
-
-  // Suggestions for the header autocompletes, filtered by the current input
-  const headerSuggestions = (query) => {
-    const list = allHeaders.value || [];
-    const q = (query || '').trim().toLowerCase();
-    if (!q) return list;
-    return list.filter((header) => header.toLowerCase().includes(q));
+  // --- Ordering ---
+  const moveGroup = (index, step) => {
+    const headers = [...orderedHeaders.value];
+    const target = index + step;
+    if (target < 0 || target >= headers.length) return;
+    [headers[index], headers[target]] = [headers[target], headers[index]];
+    headerOrder.value = headers;
   };
 
-  const newHeaderSuggestions = computed(() =>
-    headerSuggestions(newHeader.value),
-  );
-  const editHeaderSuggestions = computed(() =>
-    headerSuggestions(editHeader.value),
-  );
-
-  const openNewHeaderDropdown = () => {
-    if (!allHeaders.value && !headersLoading.value) {
-      fetchHeaders();
-    }
-    showNewHeaderDropdown.value = true;
+  const moveLink = (group, index, step) => {
+    const a = group.links[index];
+    const b = group.links[index + step];
+    if (!a || !b) return;
+    const list = [...links.value];
+    const ia = list.indexOf(a);
+    const ib = list.indexOf(b);
+    [list[ia], list[ib]] = [list[ib], list[ia]];
+    links.value = list;
   };
 
-  const openEditHeaderDropdown = () => {
-    if (!allHeaders.value && !headersLoading.value) {
-      fetchHeaders();
-    }
-    showEditHeaderDropdown.value = true;
-  };
+  // --- Adding ---
+  const adding = ref(false);
+  const creatingNew = ref(false);
+  const search = ref('');
 
-  const selectNewHeader = (header) => {
-    newHeader.value = header;
-    showNewHeaderDropdown.value = false;
-  };
-
-  const selectEditHeader = (header) => {
-    editHeader.value = header;
-    showEditHeaderDropdown.value = false;
-  };
-
-  // Inline edit state for an existing attribute
-  const editingId = ref(null);
-  const editKey = ref('');
-  const editLabel = ref('');
-  const editHeader = ref('');
-  const editPlaceholder = ref('');
-  const editType = ref('text');
-  const editRequired = ref(true);
-  const editShowToBuyer = ref(true);
-  const editOptions = ref([]);
-  const editLabelError = ref(null);
-  const editOptionsError = ref(null);
-
-  const isEditing = (attr) => attr._id && attr._id === editingId.value;
-
-  const canAddEditOption = computed(() =>
-    editOptions.value.every((option) => !!option.trim()),
-  );
-
-  const startEdit = (attr) => {
-    cancelNewRow();
-    editingId.value = attr._id;
-    editKey.value = attr.key;
-    editLabel.value = attr.label;
-    editHeader.value = attr.header || '';
-    editPlaceholder.value = attr.placeholder || '';
-    editType.value = attr.type || 'text';
-    editRequired.value = !!attr.required;
-    editShowToBuyer.value = attr.showToBuyer !== false;
-    editOptions.value = [...(attr.options || [])];
-    editLabelError.value = null;
-    editOptionsError.value = null;
-  };
-
-  const cancelEdit = () => {
+  const openAdd = () => {
     editingId.value = null;
-    editLabelError.value = null;
-    editOptionsError.value = null;
-    showEditHeaderDropdown.value = false;
+    adding.value = true;
+    creatingNew.value = false;
+    search.value = '';
+    if (!allAttributes.value) fetchAttributes();
+    if (!allHeaders.value) fetchHeaders();
   };
 
-  const addEditOption = () => {
-    if (!canAddEditOption.value) return;
-    editOptions.value.push('');
+  const closeAdd = () => {
+    adding.value = false;
+    creatingNew.value = false;
   };
 
-  const removeEditOption = (index) => {
-    // Always keep at least one option row for select-type attributes.
-    if (editOptions.value.length <= 1) {
-      editOptions.value = [''];
-      return;
-    }
-    editOptions.value.splice(index, 1);
-  };
-
-  const saveEdit = async (attr, index) => {
-    editLabelError.value = null;
-    editOptionsError.value = null;
-
-    const label = editLabel.value.trim();
-    if (!label) {
-      editLabelError.value = 'برچسب الزامی است.';
-      return;
-    }
-
-    const options = editOptions.value
-      .map((option) => option.trim())
-      .filter(Boolean);
-    if (editType.value === 'select' && !options.length) {
-      editOptionsError.value =
-        'برای نوع گزینش، حداقل یک گزینه با مقدار وارد کنید.';
-      return;
-    }
-
-    const updated = await updateAttributePromise(attr._id, {
-      key: attr.key,
-      label,
-      header: editHeader.value.trim(),
-      placeholder: editPlaceholder.value.trim(),
-      type: editType.value,
-      options: editType.value === 'select' ? options : [],
-      required: editRequired.value,
-      showToBuyer: editShowToBuyer.value,
-    });
-
-    if (!updated) return; // error handled by usePromise
-
-    // Fall back to the local payload when the API returns no body.
-    attributes.value.splice(index, 1, {
-      _id: updated._id || attr._id,
-      key: updated.key || attr.key,
-      label: updated.label || label,
-      header: updated.header ?? editHeader.value.trim(),
-      placeholder: updated.placeholder ?? editPlaceholder.value.trim(),
-      type: updated.type || editType.value,
-      options: updated.options || options,
-      required: updated.required ?? editRequired.value,
-      showToBuyer: updated.showToBuyer ?? editShowToBuyer.value,
-    });
-
-    cancelEdit();
-  };
-
-  const { handleSubmit, resetForm } = useForm();
-  const { value: newKey, errorMessage: keyError } = useField(
-    'key',
-    'required|attrKey',
-    { label: 'کلید' },
-  );
-  const { value: newLabel, errorMessage: labelError } = useField(
-    'label',
-    'required|persianCharacter',
-    { label: 'برچسب' },
-  );
-  const { value: newPlaceholder, errorMessage: placeholderError } = useField(
-    'placeholder',
-    'persianOrEnglish',
-    { label: 'پلیس‌هولدر' },
-  );
-
-  const typeLabel = (type) => {
-    switch (type) {
-      case 'text':
-        return 'متن';
-      case 'textarea':
-        return 'متن بلند';
-      case 'select':
-        return 'گزینش';
-      default:
-        return type;
-    }
-  };
-
-  const normalizeKey = () => {
-    newKey.value = newKey.value.trim().toLowerCase().replace(/\s+/g, '_');
-  };
-
-  // Suggestions for the key autocomplete, filtered by the current input
-  // and excluding keys already added to this category.
-  const keySuggestions = computed(() => {
-    const list = allAttributes.value || [];
-    const query = (newKey.value || '').trim().toLowerCase();
-    const usedKeys = new Set(attributes.value.map((attr) => attr.key));
-
-    const available = list.filter((attr) => !usedKeys.has(attr.key));
-
-    if (!query) return available;
-
-    return available.filter((attr) => {
-      return (
-        attr.key.toLowerCase().includes(query) ||
-        (attr.label || '').toLowerCase().includes(query)
-      );
-    });
+  // Catalog attributes this category doesn't have yet, filtered by the search
+  const catalogResults = computed(() => {
+    const used = new Set(links.value.map((link) => link.attribute._id));
+    const query = search.value.trim().toLowerCase();
+    return (allAttributes.value || [])
+      .filter((attribute) => !used.has(attribute._id))
+      .filter(
+        (attribute) =>
+          !query ||
+          attribute.key.toLowerCase().includes(query) ||
+          (attribute.label || '').toLowerCase().includes(query) ||
+          (attribute.code || '').toLowerCase().includes(query),
+      )
+      .slice(0, 50);
   });
 
-  const openKeyDropdown = () => {
-    // Load the attribute catalog lazily on first focus
-    if (!allAttributes.value && !attributesLoading.value) {
-      fetchAttributes();
-    }
-    showKeyDropdown.value = true;
+  // Added at the end of its group, with every setting off
+  const addLink = (attribute) => {
+    if (links.value.some((link) => link.attribute._id === attribute._id)) return;
+    links.value.push({
+      attribute,
+      required: false,
+      filterable: false,
+      isMain: false,
+    });
+    closeAdd();
   };
 
-  const closeKeyDropdown = () => {
-    showKeyDropdown.value = false;
+  const createAndAdd = async (fields) => {
+    const created = await createAttributePromise(fields);
+    if (!created) return; // error shown in the form
+    allAttributes.value = [created, ...(allAttributes.value || [])];
+    addLink(created);
   };
 
-  const selectAttribute = (attr) => {
-    // Commit immediately — selecting from the list counts as already added.
-    if (!attributes.value.some((existing) => existing.key === attr.key)) {
-      attributes.value.push({
-        _id: attr._id,
-        key: attr.key,
-        label: attr.label,
-        header: attr.header || '',
-        placeholder: attr.placeholder || '',
-        type: attr.type || 'text',
-        options: attr.options || [],
-        required: !!attr.required,
-        showToBuyer: attr.showToBuyer !== false,
-      });
-    }
-
-    // Close the adding row — it only reopens fresh when the user clicks
-    // «افزودن ویژگی» again.
-    cancelNewRow();
+  const removeLink = (link) => {
+    links.value = links.value.filter((item) => item !== link);
+    if (editingId.value === link.attribute._id) editingId.value = null;
   };
 
-  const addOption = () => {
-    if (!canAddOption.value) return;
-    newOptions.value.push('');
-  };
+  // --- Editing an attribute definition ---
+  const editingId = ref(null);
+  const otherUsages = ref([]);
 
-  const removeOption = (index) => {
-    // Always keep at least one option row for select-type attributes.
-    if (newOptions.value.length <= 1) {
-      newOptions.value = [''];
-      touchedOptions.value.delete(0);
-      return;
-    }
-    newOptions.value.splice(index, 1);
-    // Reindex remaining touched rows after the splice.
-    touchedOptions.value = new Set(
-      [...touchedOptions.value]
-        .filter((i) => i !== index)
-        .map((i) => (i > index ? i - 1 : i)),
+  const startEdit = async (link) => {
+    closeAdd();
+    editingId.value = link.attribute._id;
+    otherUsages.value = [];
+    if (!allHeaders.value) fetchHeaders();
+    const usages = await fetchUsage(link.attribute._id);
+    otherUsages.value = (usages || []).filter(
+      (usage) => usage._id !== route.params.id,
     );
   };
 
-  const resetNewRow = () => {
-    resetForm({ values: { key: '', label: '', placeholder: '' } });
-    newHeader.value = '';
-    newRequired.value = true;
-    newShowToBuyer.value = true;
-    newType.value = 'text';
-    newOptions.value = [];
-    touchedOptions.value = new Set();
-    optionsError.value = null;
-    newRowError.value = null;
-    showKeyDropdown.value = false;
-    showNewHeaderDropdown.value = false;
-  };
-
-  const openNewRow = () => {
-    cancelEdit();
-    resetNewRow();
-    showNewRow.value = true;
-  };
-
-  const cancelNewRow = () => {
-    showNewRow.value = false;
-    resetNewRow();
-  };
-
-  const addAttribute = handleSubmit(async (values) => {
-    const key = values.key.trim();
-
-    if (attributes.value.some((attr) => attr.key === key)) {
-      newRowError.value = 'این کلید قبلاً ثبت شده است؛ کلید تکراری مجاز نیست.';
-      return;
+  const saveEdit = async (link, fields) => {
+    const updated = await updateAttributePromise(link.attribute._id, fields);
+    if (!updated) return; // error shown in the form
+    link.attribute = updated;
+    // A type that can't be filtered is no longer filterable (the server does the same)
+    if (!canFilter(link)) link.filterable = false;
+    if (allAttributes.value) {
+      allAttributes.value = allAttributes.value.map((attribute) =>
+        attribute._id === updated._id ? updated : attribute,
+      );
     }
-
-    // Select attributes need at least one non-empty option value.
-    const options = newOptions.value
-      .map((option) => option.trim())
-      .filter(Boolean);
-
-    if (newType.value === 'select' && !options.length) {
-      // Surface the required error on every empty option row.
-      newOptions.value.forEach((_, index) => touchedOptions.value.add(index));
-      optionsError.value = 'برای نوع گزینش، حداقل یک گزینه با مقدار وارد کنید.';
-      return;
-    }
-    optionsError.value = null;
-
-    // Create the attribute in the global catalog right away and keep its id.
-    const created = await createAttributePromise({
-      key,
-      label: values.label.trim(),
-      header: newHeader.value.trim(),
-      placeholder: values.placeholder?.trim() || '',
-      type: newType.value,
-      options: newType.value === 'select' ? options : [],
-      required: newRequired.value,
-      showToBuyer: newShowToBuyer.value,
-    });
-
-    if (!created) return; // error handled by usePromise
-
-    attributes.value.push({
-      _id: created._id,
-      key: created.key,
-      label: created.label,
-      header: created.header ?? newHeader.value.trim(),
-      placeholder: created.placeholder || '',
-      type: created.type || 'text',
-      options: created.options || [],
-      required: !!created.required,
-      showToBuyer: created.showToBuyer ?? newShowToBuyer.value,
-    });
-
-    cancelNewRow();
-  });
-
-  // --- Excel batch import moved to categories index (ثبت تجمیعی ویژگی‌ها) ---
-
-  const removeAttribute = async (index) => {
-    const attr = attributes.value[index];
-    if (!attr) return;
-
-    // Attributes without an id only exist locally — just drop them.
-    if (!attr._id) {
-      attributes.value.splice(index, 1);
-      return;
-    }
-
-    const removed = await detachAttribute(route.params.id, attr._id);
-    if (!removed) return; // error handled by usePromise
-
-    attributes.value.splice(index, 1);
+    editingId.value = null;
+    toast.success('ویژگی ذخیره شد.');
   };
 
+  // --- Saving the category's list ---
   const save = async () => {
-    const attributeIds = attributes.value
-      .map((attr) => attr._id)
-      .filter(Boolean);
-
-    const updated = await saveAttributes(route.params.id, attributeIds);
+    const { attributes, headers } = payload.value;
+    const updated = await saveAttributes(route.params.id, attributes, headers);
     if (!updated) return; // error handled by usePromise
-
-    attributes.value = (updated?.attributes || []).map((attr) => ({
-      _id: attr._id,
-      key: attr.key,
-      label: attr.label,
-      header: attr.header || '',
-      placeholder: attr.placeholder || '',
-      type: attr.type || 'text',
-      options: attr.options || [],
-      required: !!attr.required,
-      showToBuyer: attr.showToBuyer !== false,
-    }));
+    category.value = updated;
+    loadFrom(updated);
     toast.success('ویژگی‌های دسته‌بندی با موفقیت ذخیره شد.');
   };
+
+  onBeforeRouteLeave(() => {
+    if (!dirty.value) return true;
+    return window.confirm('تغییرات ذخیره نشده‌اند. از این صفحه خارج می‌شوید؟');
+  });
 
   const goBack = () => {
     router.push({ name: 'categories' });
   };
 
-  onMounted(() => {
+  onMounted(async () => {
     fetchAttributes();
-    fetchCategory(route.params.id).then(() => {
-      if (category.value) {
-        attributes.value = (category.value.attributes || []).map((attr) => ({
-          _id: attr._id,
-          key: attr.key,
-          label: attr.label,
-          header: attr.header || '',
-          placeholder: attr.placeholder || '',
-          type: attr.type || 'text',
-          options: attr.options || [],
-          required: !!attr.required,
-          showToBuyer: attr.showToBuyer !== false,
-        }));
-      }
-    });
+    await fetchCategory(route.params.id);
+    if (category.value) loadFrom(category.value);
   });
 </script>
 
@@ -1077,7 +574,6 @@
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    transition: background 0.2s;
   }
 
   .btn-back:hover {
@@ -1090,6 +586,9 @@
   }
 
   .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 10px;
@@ -1100,7 +599,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
   }
 
   .card-header h3 {
@@ -1110,16 +608,10 @@
   }
 
   .hint {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 13px;
     color: #6b7280;
     line-height: 1.7;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
 
   .empty {
@@ -1131,194 +623,217 @@
     border-radius: 8px;
   }
 
-  .attributes-list {
+  .add-panel {
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .add-search {
+    display: flex;
+    gap: 8px;
+  }
+
+  .add-search input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .add-search input:focus {
+    outline: none;
+    border-color: #3b82f6;
+  }
+
+  .catalog-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+
+  .catalog-empty {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .catalog-option {
+    display: grid;
+    grid-template-columns: 1.2fr 1.5fr 0.8fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    border: none;
+    border-bottom: 1px solid #f3f4f6;
+    background: white;
+    font-size: 13px;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .catalog-option:hover {
+    background: #f3f4f6;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+  }
+
+  .group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .group-header h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
   }
 
   .attribute-row {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 12px;
+    gap: 8px;
+    padding: 10px 12px;
     background: #f9fafb;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
   }
 
-  /* Sub-rows used by the display/add/edit forms to spread fields over two lines */
-  .form-row {
-    display: grid;
-    gap: 12px;
-    align-items: flex-end;
-  }
-
-  .form-row-main {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
-  .form-row-secondary {
-    grid-template-columns: 1fr 1fr 1fr auto auto;
-  }
-
-  .table-new {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-  }
-
-  .col {
+  .attribute-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
   }
 
-  .col-key,
-  .col-label,
-  .col-placeholder {
-    height: 100%;
-    flex-wrap: wrap;
-  }
-
-  .field-cell {
+  .attribute-info {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 4px;
-    width: 100%;
+    gap: 6px;
+    min-width: 0;
   }
 
-  .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
-  }
-
-  .field-error {
-    font-size: 11px;
-    color: var(--palette-error);
-    line-height: 1.4;
-  }
-
-  .autocomplete {
-    position: relative;
-  }
-
-  .autocomplete-list {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: auto;
-    z-index: 30;
-    margin-top: 4px;
-    min-width: 100%;
-    width: 520px;
-    max-width: calc(100vw - 48px);
-    background: white;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    max-height: 260px;
-    overflow-y: auto;
-  }
-
-  /* Narrower dropdown for the header (string) autocomplete */
-  .autocomplete-list-sm {
-    width: 240px;
-  }
-
-  .autocomplete-list-sm .option-key {
-    font-family: 'IranYekan', sans-serif;
-  }
-
-  .autocomplete-empty {
-    padding: 12px 14px;
-    font-size: 12px;
-    color: #6b7280;
-  }
-
-  .autocomplete-option {
+  .attribute-title {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    cursor: pointer;
-    font-size: 13px;
-    transition: background 0.15s;
+    gap: 8px;
+    font-size: 14px;
   }
 
-  .autocomplete-option:hover {
-    background: #f3f4f6;
+  .order-number {
+    min-width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e5e7eb;
+    font-size: 12px;
   }
 
-  .option-key {
+  .attribute-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .value-mono {
     font-family: monospace;
-    font-size: 13px;
+    font-size: 12px;
     color: #374151;
   }
 
-  .option-label {
+  .muted {
     font-size: 12px;
     color: #6b7280;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  /* Shared read-only value box — same height/border as the inputs */
-  .field-value,
-  .value-mono {
-    display: block;
+  .badge {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  .badge-type {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .badge-off {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .settings {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .checkbox-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 13px;
     color: #374151;
-    background: white;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 7px 10px;
-    overflow-wrap: anywhere;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
-  .value-mono {
-    font-family: monospace;
+  .checkbox-inline.disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
   }
 
-  .btn-secondary.btn-delete {
-    background: var(--palette-error);
-    color: white;
-  }
-
-  .btn-secondary.btn-delete:hover {
-    background: var(--palette-error);
-    filter: brightness(0.9);
-  }
-
-  .col-actions {
-    justify-content: flex-end;
+  .row-actions {
+    display: flex;
     gap: 8px;
   }
 
-  /* Checkbox wrapped in a box matching the inputs' height/border */
-  .checkbox-box {
+  .move-buttons {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
+    gap: 4px;
+  }
+
+  .move-buttons.vertical {
+    flex-direction: column;
+  }
+
+  .btn-move {
+    width: 26px;
+    height: 22px;
     border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 7px 10px;
+    border-radius: 4px;
+    background: white;
+    font-size: 10px;
+    color: #374151;
     cursor: pointer;
   }
 
-  .checkbox-box input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    cursor: pointer;
-  }
-
-  .checkbox-box input:disabled {
+  .btn-move:disabled {
+    opacity: 0.35;
     cursor: default;
+  }
+
+  .usage-note {
+    margin: 0;
+    font-size: 12px;
+    color: #92400e;
   }
 
   .btn-primary {
@@ -1333,7 +848,6 @@
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    transition: background 0.2s;
   }
 
   .btn-primary:hover {
@@ -1345,15 +859,6 @@
     cursor: not-allowed;
   }
 
-  .btn-sm,
-  .btn-primary.btn-sm,
-  .btn-secondary.btn-sm {
-    padding: 6px 12px;
-    font-size: 13px;
-    /* Match the height of the text inputs/selects next to them */
-    height: 32px;
-  }
-
   .btn-secondary {
     padding: 10px 20px;
     background: #e5e7eb;
@@ -1363,166 +868,24 @@
     cursor: pointer;
     font-size: 14px;
     font-weight: 500;
-    transition: background 0.2s;
   }
 
   .btn-secondary:hover {
     background: #d1d5db;
   }
 
-  .col input[type='text'] {
-    width: 100%;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
+  .btn-sm,
+  .btn-primary.btn-sm,
+  .btn-secondary.btn-sm {
+    padding: 6px 12px;
     font-size: 13px;
-    transition: border-color 0.2s;
-  }
-
-  .col input[type='text']::placeholder {
-    font-size: 11px;
-    color: #9ca3af;
-  }
-
-  .col input[type='text']:focus {
-    outline: none;
-    border-color: #3b82f6;
-  }
-
-  .row-error {
-    color: #991b1b;
-    font-size: 13px;
-    padding: 0 12px;
-  }
-
-  .type-select {
-    width: 100%;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 13px;
-    background: white;
-    cursor: pointer;
-  }
-
-  .type-select:focus {
-    outline: none;
-    border-color: #3b82f6;
-  }
-
-  .options-count {
-    font-size: 11px;
-    color: #6b7280;
-  }
-
-  .attribute-options {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 10px;
-    background: #f9fafb;
-    border: 1px dashed #d1d5db;
-    border-radius: 6px;
-  }
-
-  .attribute-options-title {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
+    height: 32px;
     white-space: nowrap;
   }
 
-  .attribute-options-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .attribute-option-badge {
-    font-size: 12px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: #e5e7eb;
-    color: #374151;
-  }
-
-  .options-row {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    background: white;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-  }
-
-  .options-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-  }
-
-  .options-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .option-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
-  .option-item input {
-    width: 180px;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 13px;
-  }
-
-  .option-item input:focus {
-    outline: none;
-    border-color: #3b82f6;
-  }
-
-  .btn-option-remove {
-    width: 24px;
-    height: 24px;
-    border: none;
-    border-radius: 6px;
-    background: #fee2e2;
-    color: #991b1b;
-    font-size: 15px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .btn-option-remove:hover {
-    background: #fecaca;
-  }
-
-  .btn-add-option {
-    padding: 7px 12px;
-    border: 1px dashed #93c5fd;
-    border-radius: 6px;
-    background: #eff6ff;
-    color: #1e40af;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .btn-add-option:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .btn-add-option:hover:not(:disabled) {
-    background: #dbeafe;
+  .btn-secondary.btn-delete {
+    background: var(--palette-error);
+    color: white;
   }
 
   .footer {
@@ -1533,8 +896,14 @@
     margin-top: 24px;
   }
 
+  .dirty-note {
+    font-size: 13px;
+    color: #92400e;
+  }
+
   .loading,
-  .error {
+  .error,
+  .notice {
     padding: 20px;
     text-align: center;
     border-radius: 8px;
@@ -1550,57 +919,29 @@
     color: #991b1b;
   }
 
-  /* Responsive */
+  .notice {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
   @media (max-width: 760px) {
-    .form-row-main,
-    .form-row-secondary {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .col-actions {
-      grid-column: 1 / -1;
-      justify-content: flex-end;
-    }
-
-    .header {
+    .attribute-main {
       flex-wrap: wrap;
+    }
+
+    .settings {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .catalog-option {
+      grid-template-columns: 1fr 1fr;
     }
 
     .footer {
       flex-direction: column-reverse;
       align-items: stretch;
-    }
-
-    .footer .btn-primary {
-      justify-content: center;
-    }
-  }
-
-  @media (max-width: 460px) {
-    .category-attributes {
-      padding: 16px;
-    }
-
-    .form-row-main,
-    .form-row-secondary {
-      grid-template-columns: 1fr;
-    }
-
-    .col {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-    }
-
-    .col[data-label]::before {
-      content: attr(data-label);
-      font-size: 11px;
-      font-weight: 600;
-      color: #6b7280;
-    }
-
-    .col-actions {
-      flex-wrap: wrap;
     }
   }
 </style>

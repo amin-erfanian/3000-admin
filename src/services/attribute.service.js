@@ -16,9 +16,15 @@ export const updateAttribute = (id, data) => {
   return http.put(`/admin/attributes/${id}`, data);
 };
 
-export const attachCategoryAttributes = (categoryId, attributeIds) => {
+// The categories using an attribute, each with the attribute's settings there
+export const getAttributeCategories = (id) => {
+  return http.get(`/admin/attributes/${id}/categories`);
+};
+
+// links: [{ attribute, required, filterable, isMain, order }], added after the category's own
+export const attachCategoryAttributes = (categoryId, links) => {
   return http.post(`/admin/attributes/category/${categoryId}`, {
-    attributeIds,
+    attributes: links,
   });
 };
 
@@ -35,6 +41,7 @@ export default {
   createAttribute,
   createAttributesBatch,
   updateAttribute,
+  getAttributeCategories,
   attachCategoryAttributes,
   removeCategoryAttribute,
   getHeaders,

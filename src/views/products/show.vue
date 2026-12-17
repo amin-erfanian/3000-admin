@@ -287,6 +287,7 @@
     rejectProduct,
     deleteProduct,
   } from '@/services/product.service';
+  import { getCategory } from '@/services/category.service';
   import BaseIcon from '@/components/common/base/base-icon.vue';
   import BaseButton from '@/components/common/base/base-button.vue';
   import BaseSkeleton from '@/components/common/base/base-skeleton.vue';
@@ -330,7 +331,44 @@
     execute: deleteExecute,
   } = usePromise(deleteProduct);
 
-  onMounted(() => fetchProduct(route.params.id));
+  // The category's attribute definitions, to show each value by its type and unit
+  const attributeByKey = ref(new Map());
+  const loadAttributeDefinitions = async (categoryId) => {
+    if (!categoryId) return;
+    try {
+      const category = await getCategory(categoryId);
+      attributeByKey.value = new Map(
+        (category.attributes || [])
+          .filter((link) => link.attribute)
+          .map((link) => [link.attribute.key, link.attribute]),
+      );
+    } catch {
+      // Values are still shown, without type formatting and units
+    }
+  };
+
+  onMounted(async () => {
+    await fetchProduct(route.params.id);
+    loadAttributeDefinitions(product.value?.category?._id);
+  });
+
+  // An attribute value for display: بله/خیر, a Persian date, or a number with its unit.
+  // Multiselect values stay arrays (shown as badges).
+  const formatAttributeValue = (attr) => {
+    const definition = attributeByKey.value.get(attr.key);
+    const { value } = attr;
+    if (typeof value === 'boolean') return value ? 'بله' : 'خیر';
+    if (definition?.type === 'date' && value) {
+      return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(
+        new Date(value),
+      );
+    }
+    if (definition?.type === 'number' && typeof value === 'number') {
+      const number = value.toLocaleString('fa-IR');
+      return definition.unit ? `${number} ${definition.unit}` : number;
+    }
+    return value;
+  };
 
   const showDeleteModal = ref(false);
 
@@ -529,7 +567,7 @@
           key: attr._id || attr.key,
           property: `attributes.${attr.key}`,
           label: attr.label,
-          value: attr.value,
+          value: formatAttributeValue(attr),
         })),
       });
     }
