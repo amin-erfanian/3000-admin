@@ -24,7 +24,12 @@
               @error="imageFailed = true"
             />
             <span v-else class="category-image__placeholder">
-              <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="32"
+                height="32"
+                aria-hidden="true"
+              >
                 <path
                   fill="currentColor"
                   d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 16H5V5h14v14Zm-5.04-6.71-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71Z"
@@ -143,63 +148,7 @@
 
           <div class="form-grid__field form-grid__field--full public-ids">
             <BaseLabel label="شناسه‌های عمومی" />
-
-            <div
-              v-for="(publicId, index) in publicIds"
-              :key="index"
-              class="public-ids__row"
-            >
-              <BaseTextInput
-                class="public-ids__input"
-                :name="`publicId-${index}`"
-                :placeholder="`شناسه عمومی ${index + 1}`"
-                variant="outlined"
-                direction="ltr"
-                isNumber
-                v-model="publicId.id"
-                :isError="
-                  showErrors && isPublicIdIncomplete(publicId) && !publicId.id
-                "
-              />
-
-              <BaseTextInput
-                class="public-ids__input"
-                :name="`publicIdDescription-${index}`"
-                placeholder="توضیحات"
-                variant="outlined"
-                v-model="publicId.description"
-                :isError="
-                  showErrors &&
-                  isPublicIdIncomplete(publicId) &&
-                  !publicId.description.trim()
-                "
-              />
-
-              <button
-                v-if="publicIds.length > 1"
-                type="button"
-                class="btn-icon btn-icon--remove"
-                title="حذف"
-                @click="removePublicId(index)"
-              >
-                &times;
-              </button>
-
-              <button
-                v-if="index === publicIds.length - 1"
-                type="button"
-                class="btn-icon btn-icon--add"
-                :disabled="!allPublicIdsValid"
-                :title="
-                  allPublicIdsValid
-                    ? 'افزودن شناسه جدید'
-                    : 'ابتدا شناسه‌های فعلی را کامل کنید'
-                "
-                @click="addPublicId"
-              >
-                +
-              </button>
-            </div>
+            <PublicIdPicker v-model="publicIds" :loading="publicIdsLoading" />
           </div>
 
           <div class="form-grid__field form-grid__field--full checkbox">
@@ -237,6 +186,8 @@
   import BaseLabel from '@/components/common/base/base-label.vue';
   import BaseSelect from '@/components/common/base/base-select.vue';
   import { createCategory, updateCategory } from '@/services/category.service';
+  import { getPublicIds } from '@/services/public-id.service';
+  import PublicIdPicker from './PublicIdPicker.vue';
   import {
     CATEGORY_TYPE,
     CATEGORY_TYPE_OPTIONS,
@@ -299,24 +250,28 @@
   const typeOption = ref(findTypeOption());
   // The input works with strings; converted to a number in the payload
   const order = ref('0');
-  const createEmptyPublicId = () => ({ id: '', description: '' });
-  const publicIds = ref([createEmptyPublicId()]);
+  // The category's public IDs: [{ id, description, type, isActive }]. Kept on the
+  // PublicId side, so an edited category's list is loaded when the modal opens.
+  const publicIds = ref([]);
+  const publicIdsLoaded = ref(false);
+  const { loading: publicIdsLoading, execute: fetchPublicIds } =
+    usePromise(getPublicIds);
+
+  const loadPublicIds = async (categoryId) => {
+    const page = await fetchPublicIds({ category: categoryId, limit: 500 });
+    if (!page || props.category?._id !== categoryId) return;
+    publicIds.value = page.items.map(({ id, description, type, isActive }) => ({
+      id,
+      description,
+      type,
+      isActive,
+    }));
+    // A list longer than one page is left out of the save rather than cut short
+    publicIdsLoaded.value = page.items.length >= (page.pager?.total_rows ?? 0);
+  };
   const showErrors = ref(false);
   const submitting = ref(false);
   const modalError = ref(null);
-
-  // A public id is valid when its id is a non-empty string of digits and it
-  // has a description. `BaseTextInput` with `isNumber` already strips
-  // non-digits, so the only invalid state for the id is an empty value.
-  const isPublicIdValid = ({ id, description }) =>
-    /^\d+$/.test(id) && !!description.trim();
-  const isPublicIdEmpty = ({ id, description }) => !id && !description.trim();
-  // Fully empty rows are ignored on submit; half-filled ones block it.
-  const isPublicIdIncomplete = (publicId) =>
-    !isPublicIdValid(publicId) && !isPublicIdEmpty(publicId);
-  const allPublicIdsValid = computed(() =>
-    publicIds.value.every(isPublicIdValid),
-  );
 
   // Category image: uploaded as soon as it is picked, saved with the form
   const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
@@ -367,15 +322,6 @@
     if (result?.images?.[0]) image.value = result.images[0];
   };
 
-  const addPublicId = () => {
-    if (!allPublicIdsValid.value) return;
-    publicIds.value.push(createEmptyPublicId());
-  };
-
-  const removePublicId = (index) => {
-    publicIds.value.splice(index, 1);
-  };
-
   // Initialize the fields each time the modal is opened, so they reflect
   // the current category / parent context.
   watch(
@@ -394,13 +340,9 @@
         order.value = String(props.category.order ?? 0);
         isActive.value = props.category.isActive;
         image.value = props.category.image || '';
-        publicIds.value =
-          props.category.publicIds?.length > 0
-            ? props.category.publicIds.map(({ id, description }) => ({
-                id,
-                description,
-              }))
-            : [createEmptyPublicId()];
+        publicIds.value = [];
+        publicIdsLoaded.value = false;
+        loadPublicIds(props.category._id);
       } else {
         titleFa.value = '';
         titleEn.value = '';
@@ -410,7 +352,8 @@
         order.value = '0';
         isActive.value = true;
         image.value = '';
-        publicIds.value = [createEmptyPublicId()];
+        publicIds.value = [];
+        publicIdsLoaded.value = true;
       }
     },
   );
@@ -433,9 +376,10 @@
       : '',
     commission: Number(commission.value) || 0,
     isActive: isActive.value,
-    publicIds: publicIds.value
-      .filter(isPublicIdValid)
-      .map(({ id, description }) => ({ id, description: description.trim() })),
+    // Left out until an edited category's list has loaded, so saving can't clear it
+    ...(publicIdsLoaded.value && {
+      publicIds: publicIds.value.map(({ id }) => id),
+    }),
   });
 
   const handleSubmit = async () => {
@@ -444,11 +388,6 @@
 
     const { valid } = await validate();
     if (!valid) return;
-
-    if (publicIds.value.some(isPublicIdIncomplete)) {
-      modalError.value = 'شناسه و توضیحات هر شناسه عمومی را کامل کنید.';
-      return;
-    }
 
     if (isAddingSubCategory.value && !props.parentId) {
       modalError.value = 'شناسه دسته‌بندی والد الزامی است.';
@@ -718,62 +657,6 @@
       font-size: 12px;
       color: #6b7280;
     }
-  }
-
-  .public-ids {
-    @include flex(column);
-    gap: 12px;
-
-    &__row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    &__input {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
-  .btn-icon {
-    flex-shrink: 0;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 22px;
-    line-height: 1;
-    transition: background 0.2s;
-  }
-
-  .btn-icon--add {
-    background: #3b82f6;
-    color: white;
-  }
-
-  .btn-icon--add:hover:not(:disabled) {
-    background: #2563eb;
-  }
-
-  .btn-icon--add:disabled {
-    background: #9ca3af;
-    color: white;
-    cursor: not-allowed;
-  }
-
-  .btn-icon--remove {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .btn-icon--remove:hover {
-    background: #fecaca;
   }
 
   .error {

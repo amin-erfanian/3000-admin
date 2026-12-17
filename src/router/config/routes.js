@@ -100,6 +100,16 @@ const ROUTES = [
     },
   },
   {
+    name: 'public-ids',
+    path: '/public-ids',
+    component: () => import('@/views/public-ids/index.vue'),
+    meta: {
+      layout: 'main',
+      title: 'شناسه‌های عمومی',
+      authRequired: true,
+    },
+  },
+  {
     name: 'info-banks',
     path: '/info-banks',
     component: () => import('@/views/info-banks/index.vue'),

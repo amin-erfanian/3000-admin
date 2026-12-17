@@ -76,6 +76,11 @@
       link: '/warranties',
     },
     {
+      label: 'شناسه‌های عمومی',
+      icon: 'serial-number',
+      link: '/public-ids',
+    },
+    {
       label: 'بانک اطلاعات',
       icon: 'list',
       link: '/info-banks',

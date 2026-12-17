@@ -29,17 +29,15 @@
               </ul>
             </li>
             <li>
-              <b>order</b>: ترتیب نمایش در میان هم‌سطح‌ها، به صورت عدد صحیح؛
-              عدد کوچک‌تر بالاتر نمایش داده می‌شود و خالی بودن به معنای ۰ است.
+              <b>order</b>: ترتیب نمایش در میان هم‌سطح‌ها، به صورت عدد صحیح؛ عدد
+              کوچک‌تر بالاتر نمایش داده می‌شود و خالی بودن به معنای ۰ است.
             </li>
             <li>
-              <b>publicIds</b>: به صورت <code>شناسه: توضیحات</code> و برای جدا
-              کردن کلید‌های عمومی از <code>;</code> استفاده کنید. مثال:
+              <b>publicIds</b>: شناسه‌های عمومی دسته‌بندی، جدا شده با
+              <code>;</code>. مثال:
+              <code dir="ltr">2710000000001; 2710000000002</code>
               <br />
-              <code dir="rtl"
-                ><bdi>1234</bdi>: <bdi>گمرکی</bdi>; <bdi>5678</bdi>:
-                <bdi>شرکتی</bdi></code
-              >
+              شناسه‌ها باید از قبل در صفحه «شناسه‌های عمومی» ثبت شده باشند.
             </li>
             <li> دسته‌بندی‌هایی که از قبل وجود دارند تغییری نخواهند کرد. </li>
             <li
@@ -87,6 +85,7 @@
   import { toast } from 'vue3-toastify';
   import * as XLSX from 'xlsx';
   import { createCategoriesBatch } from '@/services/category.service';
+  import { getPublicIdCategoryLinks } from '@/services/public-id.service';
   import { CATEGORY_TYPE } from '@/constants/category.constants';
   import {
     buildTemplateWorkbook,
@@ -118,9 +117,14 @@
 
   const close = () => emit('close');
 
-  const downloadTemplate = () => {
+  // The template lists each category's public IDs, which live on the PublicId side
+  const downloadTemplate = async () => {
+    const publicIdsByCategory = await getPublicIdCategoryLinks().catch(
+      () => null,
+    );
+    if (!publicIdsByCategory) return; // error toasted by the http interceptor
     XLSX.writeFile(
-      buildTemplateWorkbook(props.categories),
+      buildTemplateWorkbook(props.categories, publicIdsByCategory),
       'categories-template.xlsx',
     );
   };

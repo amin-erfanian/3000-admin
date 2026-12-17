@@ -28,30 +28,32 @@ const toLatinDigits = (value) =>
     .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 
-// `1234: description; 5678: description` <-> [{ id, description }]
-export const formatPublicIds = (publicIds = []) =>
-  publicIds.map(({ id, description }) => `${id}: ${description}`).join('; ');
+// The IDs of registered public IDs: `1234; 5678` <-> ['1234', '5678'].
+// Files from the older template wrote `1234: description`; the description is dropped.
+export const formatPublicIds = (ids = []) => ids.join('; ');
 
 export const parsePublicIds = (value) => {
   const text = String(value ?? '').trim();
   if (!text) return [];
-  return text
-    .split(/[;؛\n]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const separator = part.indexOf(':');
-      if (separator === -1) return { id: toLatinDigits(part), description: '' };
-      return {
-        id: toLatinDigits(part.slice(0, separator).trim()),
-        description: part.slice(separator + 1).trim(),
-      };
-    });
+  return [
+    ...new Set(
+      text
+        .split(/[;؛\n]/)
+        .map((part) => toLatinDigits(part.split(':')[0]).replace(/\s/g, ''))
+        .filter(Boolean),
+    ),
+  ];
 };
 
 // Categories of the tree in tree order (every parent before its children),
 // as rows of the template. `parent` is the parent's slug.
-export const flattenTree = (categories, parentSlug = '', rows = []) => {
+// `publicIdsByCategory`: { [category id]: [ID, ...] }, from getPublicIdCategoryLinks
+export const flattenTree = (
+  categories,
+  parentSlug = '',
+  rows = [],
+  publicIdsByCategory = {},
+) => {
   for (const category of categories) {
     rows.push({
       titleFa: category.titleFa ?? '',
@@ -61,19 +63,20 @@ export const flattenTree = (categories, parentSlug = '', rows = []) => {
       type: category.type ?? DEFAULT_CATEGORY_TYPE,
       order: category.order ?? 0,
       commission: category.commission ?? 0,
-      publicIds: formatPublicIds(category.publicIds),
+      publicIds: formatPublicIds(publicIdsByCategory[category._id]),
     });
     if (category.children?.length) {
-      flattenTree(category.children, category.slug, rows);
+      flattenTree(category.children, category.slug, rows, publicIdsByCategory);
     }
   }
   return rows;
 };
 
-export const buildTemplateWorkbook = (categories) => {
-  const sheet = XLSX.utils.json_to_sheet(flattenTree(categories), {
-    header: COLUMNS,
-  });
+export const buildTemplateWorkbook = (categories, publicIdsByCategory = {}) => {
+  const sheet = XLSX.utils.json_to_sheet(
+    flattenTree(categories, '', [], publicIdsByCategory),
+    { header: COLUMNS },
+  );
   sheet['!cols'] = [
     { wch: 28 },
     { wch: 24 },
@@ -185,7 +188,9 @@ export const parseSheetRows = (sheetRows, existingSlugs) => {
       const allowed = Object.entries(CATEGORY_TYPE)
         .map(([key, { label }]) => `${key} (${label})`)
         .join('، ');
-      messages.push(`${at}: نوع «${row.type}» نامعتبر است؛ مقادیر مجاز: ${allowed}.`);
+      messages.push(
+        `${at}: نوع «${row.type}» نامعتبر است؛ مقادیر مجاز: ${allowed}.`,
+      );
     }
 
     const order = row.order === '' ? 0 : Number(row.order);
@@ -198,12 +203,12 @@ export const parseSheetRows = (sheetRows, existingSlugs) => {
       messages.push(`${at}: کمیسیون باید عددی بین ۰ تا ۱۰۰ باشد.`);
     }
 
-    if (
-      !row.publicIds.every(
-        ({ id, description }) => /^\d+$/.test(id) && description,
-      )
-    ) {
-      messages.push(`${at}: هر شناسه عمومی باید به شکل «عدد: توضیحات» باشد.`);
+    // Unregistered IDs are reported by the server
+    const badIds = row.publicIds.filter((id) => !/^\d+$/.test(id));
+    if (badIds.length) {
+      messages.push(
+        `${at}: شناسه عمومی باید فقط عدد باشد: ${badIds.join('، ')}`,
+      );
     }
 
     if (row.parent && row.parent === row.slug) {
