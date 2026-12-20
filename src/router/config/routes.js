@@ -150,16 +150,26 @@ const ROUTES = [
       readyOnly: true,
     },
   },
-  // {
-  //   name: 'sellers',
-  //   path: '/sellers',
-  //   component: () => import('@/views/sellers/index.vue'),
-  //   meta: {
-  //     layout: 'main',
-  //     title: 'فروشندگان',
-  //     authRequired: true,
-  //   },
-  // },
+  {
+    name: 'sellers',
+    path: '/sellers',
+    component: () => import('@/views/sellers/index.vue'),
+    meta: {
+      layout: 'main',
+      title: 'فروشندگان',
+      authRequired: true,
+    },
+  },
+  {
+    name: 'seller-details',
+    path: '/sellers/:id',
+    component: () => import('@/views/sellers/show.vue'),
+    meta: {
+      layout: 'main',
+      title: 'جزئیات فروشنده',
+      authRequired: true,
+    },
+  },
   // {
   //   name: 'reports',
   //   path: '/reports',

@@ -93,7 +93,7 @@
     {
       label: 'فروشندگان',
       icon: 'seller',
-      // link: '/sellers',
+      link: '/sellers',
     },
     {
       label: 'گزارشات',

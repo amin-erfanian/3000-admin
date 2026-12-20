@@ -207,12 +207,18 @@
                     }}</template>
                   </td>
                   <td>
-                    <span
+                    <div
                       class="info-banks__status"
                       :class="{ 'info-banks__status--off': !item.isActive }"
                     >
+                      <BaseToggle
+                        type="checkbox"
+                        :checked="item.isActive"
+                        :disabled="togglingIds.has(item._id)"
+                        @change="toggleItemStatus(item, $event)"
+                      />
                       {{ item.isActive ? 'فعال' : 'غیرفعال' }}
-                    </span>
+                    </div>
                   </td>
                   <td class="info-banks__row-actions">
                     <button
@@ -304,6 +310,7 @@
   import BasePagination from '@/components/common/base/base-pagination.vue';
   import BaseSkeleton from '@/components/common/base/base-skeleton.vue';
   import BaseTextInput from '@/components/common/base/base-text-input.vue';
+  import BaseToggle from '@/components/common/base/base-toggle.vue';
   import ConfirmationModal from '@/components/general/confirmation-modal.vue';
   import Search from '@/components/general/search.vue';
   import BankFormModal from './BankFormModal.vue';
@@ -315,6 +322,7 @@
     getInfoBankItems,
     deleteInfoBank,
     deleteInfoBankItem,
+    updateInfoBankItem,
   } from '@/services/info-bank.service';
   import { SEARCH_DEBOUNCE_MS } from '@/constants/search.constants';
 
@@ -515,6 +523,27 @@
       page: undefined,
     });
     await fetchBanks();
+  }
+
+  // Status switch in the table: saves right away, one request per item at a time
+  const togglingIds = ref(new Set());
+
+  async function toggleItemStatus(item, event) {
+    const isActive = !item.isActive;
+    togglingIds.value.add(item._id);
+    try {
+      await updateInfoBankItem(selectedBank.value._id, item._id, { isActive });
+      item.isActive = isActive;
+      toast.success(isActive ? 'مورد فعال شد' : 'مورد غیرفعال شد');
+      // The active count lives on the bank; a filtered list may no longer hold the item
+      if (status.value) await refresh();
+      else await fetchBanks();
+    } catch {
+      // The http interceptor shows why; put the switch back
+      event.target.checked = item.isActive;
+    } finally {
+      togglingIds.value.delete(item._id);
+    }
   }
 
   async function confirmDeleteItem() {
@@ -804,13 +833,12 @@
     }
 
     &__status {
-      padding: 2px space(2);
-      border-radius: 10px;
-      background: #dcfce7;
+      @include flex($align: center);
+      gap: space(2);
+      white-space: nowrap;
       color: #166534;
 
       &--off {
-        background: #f3f4f6;
         color: #6b7280;
       }
     }
