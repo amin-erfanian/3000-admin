@@ -3,9 +3,14 @@ function isNumber(value) {
   return /^[0-9]+$/.test(value);
 }
 
+// Persian text; english letters, digits, dash, dot and half space (ZWNJ)
+// are allowed alongside it
 const persianCharacter = (value) => {
-  const pattern = /^[\u0600-\u06FF\s]+$/;
-  return pattern.test(value) || 'لطفا اطلاعات را به فارسی وارد نمایید';
+  const pattern = /^[\u0600-\u06FFa-zA-Z0-9\s\u200C.-]+$/;
+  return (
+    pattern.test(value) ||
+    'لطفا اطلاعات را به فارسی وارد نمایید (حروف انگلیسی، عدد، خط تیره، نقطه و نیم‌فاصله مجاز است)'
+  );
 };
 
 const nationalCode = (value) => {
