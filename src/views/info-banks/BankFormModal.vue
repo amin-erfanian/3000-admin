@@ -228,13 +228,13 @@
 
 <style lang="scss" scoped>
   .bank-form {
-    @include flex(column);
-    gap: space(5);
+    @include stack(4);
 
     &__row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: space(3);
+      align-items: start;
+      gap: space(4);
 
       @media (max-width: 560px) {
         grid-template-columns: 1fr;
@@ -242,57 +242,42 @@
     }
 
     &__fields {
-      @include flex(column);
-      gap: space(2);
+      @include stack(2);
     }
 
     &__hint {
       @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      color: var(--palette-text-on-main-40);
     }
 
     &__field {
       display: grid;
-      grid-template-columns: 1fr 1fr 96px 28px;
-      gap: space(2);
+      grid-template-columns: 1fr 1fr 104px $control-height;
       align-items: center;
+      gap: space(2);
     }
 
     &__input {
-      width: 100%;
-      min-height: 36px;
-      padding: 0 space(2);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      background: transparent;
-      @include typography(body-medium);
+      @include field;
+    }
 
-      &:focus {
-        outline: none;
-        border-color: var(--palette-primary);
-      }
+    select.bank-form__input {
+      @include native-select;
     }
 
     &__remove {
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: $radius-2x;
-      background: var(--palette-error-container, #fee2e2);
-      color: var(--palette-error, #991b1b);
-      font-size: 16px;
-      cursor: pointer;
+      @include icon-button;
+
+      &:hover:not(:disabled) {
+        background-color: var(--palette-error-container);
+        color: var(--palette-error);
+      }
     }
 
     &__add {
+      @include button;
+      @include button-outlined;
       align-self: flex-start;
-      padding: space(1) space(3);
-      border: 1px dashed var(--palette-primary);
-      border-radius: $radius-2x;
-      background: transparent;
-      color: var(--palette-primary);
-      @include typography(body-small);
-      cursor: pointer;
     }
 
     &__error {
@@ -302,7 +287,7 @@
 
     &__warning {
       @include typography(body-small);
-      color: #92400e;
+      color: var(--palette-warning);
     }
 
     &__footer {

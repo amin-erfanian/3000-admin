@@ -234,91 +234,35 @@
 
 <style lang="scss" scoped>
   .warranty-list {
-    width: 100%;
-    @include flex(column);
-    gap: space(10);
-
-    &__heading {
-      width: 100%;
-    }
+    @include page;
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__toolbar {
-      width: 100%;
-      @include flex($align: center, $wrap: wrap);
-      gap: space(3);
+      @include toolbar;
     }
 
     &__search {
       flex: 1 1 320px;
     }
 
-    // matches the `small` outlined BaseTextInput
     &__toggle {
-      box-sizing: border-box;
-      min-height: 40px;
-      padding: space(1) space(3);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      background-color: transparent;
-      color: var(--palette-text-on-main-20);
-      @include typography(body-medium);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      &--active {
-        background-color: var(--palette-primary);
-        border-color: var(--palette-primary);
-        color: #fafafa;
-      }
+      @include toggle-button;
     }
 
     &__content {
       width: 100%;
-    }
-
-    &__content {
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
+      @include empty-state;
     }
 
     &__pagination {
-      width: 100%;
-      @include flex($align: center, $justify: center);
-      margin-top: 12px;
-      gap: space(4);
+      @include pagination-row;
     }
   }
 </style>

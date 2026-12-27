@@ -347,29 +347,26 @@
 
 <style lang="scss" scoped>
   .add-warranty {
-    @include flex(column);
-    gap: space(5);
-    padding: space(4);
+    @include stack(4);
 
     &__field {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
+      min-width: 0;
+      @include stack(1.5);
     }
 
     &__duration {
       width: 100%;
-      @include flex($align: stretch);
+      @include flex($align: flex-start);
       gap: space(2);
     }
 
     &__duration-unit {
-      min-width: 100px;
-      border: 1px solid var(--palette-border-20);
-      border-radius: space(2);
+      @include field;
+      flex: 0 0 100px;
       @include flex($align: center, $justify: center);
-      @include typography(body-medium);
       color: var(--palette-text-on-main-30);
+      background-color: var(--palette-container-background);
       white-space: nowrap;
     }
 
@@ -381,18 +378,18 @@
 
     &__image-box {
       @include flex(column, $align: center, $justify: center);
-      gap: space(2);
+      gap: space(1);
       width: 100%;
       height: 120px;
-      border: 2px dashed var(--palette-border-20);
-      border-radius: $radius-2x;
+      border: 1px dashed var(--palette-border-20);
+      border-radius: $control-radius;
       overflow: hidden;
+      color: var(--palette-text-on-main-30);
       cursor: pointer;
-      transition: all 0.15s;
 
       &:hover {
         border-color: var(--palette-primary);
-        background: var(--palette-background);
+        background-color: var(--palette-container-background);
       }
     }
 
@@ -403,14 +400,12 @@
     }
 
     &__image-icon {
-      font-size: 28px;
-      color: var(--palette-text-on-main-10);
+      font-size: 24px;
       line-height: 1;
     }
 
     &__image-label {
       @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
     }
 
     &__image-input {
@@ -425,9 +420,7 @@
     &__footer {
       width: 100%;
       @include flex($align: center, $justify: flex-end);
-      gap: space(3);
-      padding: space(3) space(4);
-      border-top: 1px solid var(--palette-border-20);
+      gap: space(2);
     }
   }
 </style>

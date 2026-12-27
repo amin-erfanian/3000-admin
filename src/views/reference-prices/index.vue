@@ -110,52 +110,23 @@
 
 <style lang="scss" scoped>
   .reference-prices {
-    width: 100%;
-    @include flex(column);
-    gap: space(10);
+    @include page;
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
+      @include empty-state;
     }
 
     &__pagination {
-      width: 100%;
-      @include flex($align: center, $justify: center);
-      margin-top: 12px;
+      @include pagination-row;
     }
   }
 </style>

@@ -32,30 +32,23 @@
 
 <style lang="scss" scoped>
   .field {
-    --label-color: var(--palette-border-20);
-    --border-color: var(--palette-border-20);
-
+    @include field;
     position: relative;
-    width: 100%;
-    padding: space(3) space(4);
-    border-radius: $radius-4x;
-    border: 1px solid var(--border-color);
-    background-color: var(--palette-background);
+    height: auto;
+    padding: space(2) $control-padding;
 
     &__textarea {
+      display: block;
       width: 100%;
-      min-height: 16px;
-      max-height: 150px;
+      min-height: 72px;
+      max-height: 200px;
+      padding: 0;
       overflow-x: hidden;
       overflow-y: auto;
       background-color: transparent;
+      color: var(--palette-text-on-main-10);
       resize: vertical;
-
-      @include typography(body-large);
-
-      &:disabled {
-        color: var(--palette-container-background);
-      }
+      @include typography(body-medium);
 
       &:-webkit-autofill {
         -webkit-background-clip: text;
@@ -63,13 +56,12 @@
     }
 
     &__label {
-      right: space(4);
-      top: space(2);
       position: absolute;
+      top: space(2);
+      right: $control-padding;
       pointer-events: none;
-      transition: all 0.15s ease;
-      color: var(--label-color);
-      @include typography(body-large);
+      @include typography(body-medium);
+      color: var(--palette-disabled);
     }
   }
 </style>

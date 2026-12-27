@@ -423,28 +423,18 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .product-variants {
-    width: 100%;
-    @include flex(column);
+    @include page;
     gap: space(4);
 
     &__header {
-      @include flex($align: center);
-      gap: space(2);
-      flex-wrap: wrap;
+      @include row(3);
     }
 
     &__back {
-      @include flex($align: center);
-      gap: space(1);
-      padding: space(2) space(3);
-      background: var(--palette-background);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      cursor: pointer;
-      color: var(--palette-text-on-main-20);
-      @include typography(label-medium);
+      @include button;
+      @include button-neutral;
     }
 
     &__back-icon {
@@ -455,17 +445,11 @@
     &__title {
       @include typography(title-medium);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__error,
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
+      @include empty-state;
     }
 
     &__error {
@@ -473,143 +457,103 @@
     }
 
     &__product {
-      width: 100%;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(4);
-      background: var(--palette-background);
-      @include flex(column);
-      gap: space(3);
+      @include card;
 
       @include media-query(medium) {
-        @include flex(row, $align: flex-start);
+        flex-direction: row;
+        align-items: flex-start;
       }
     }
 
     &__image {
+      flex: 0 0 160px;
       width: 160px;
       height: 160px;
-      flex: 0 0 160px;
       object-fit: contain;
-      border-radius: $radius-1x;
       border: 1px solid var(--palette-border-10);
+      border-radius: $control-radius;
     }
 
     &__product-info {
       flex: 1;
       min-width: 0;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__product-heading {
-      @include flex($align: center);
-      gap: space(2);
-      flex-wrap: wrap;
+      @include row(2);
     }
 
     &__product-title {
-      @include typography(title-medium);
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__subtitle {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
     }
 
     &__list-heading {
+      margin-top: space(2);
       @include flex($align: center, $justify: space-between);
       gap: space(2);
     }
 
     &__section-title {
-      @include typography(label-medium);
-      font-weight: 900;
-      color: var(--palette-text-on-main-10);
-      margin: 0;
+      @include section-title;
     }
 
     &__count {
-      @include typography(label-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-40);
     }
 
     &__list {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__variant {
-      width: 100%;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(4);
-      background: var(--palette-background);
-      @include flex(column);
-      gap: space(3);
+      @include card;
     }
 
     &__variant-header {
-      @include flex($align: center, $justify: space-between);
-      gap: space(2);
-      flex-wrap: wrap;
+      @include row(2, space-between);
     }
 
     &__seller {
-      @include typography(label-medium);
-      font-weight: 900;
-      color: var(--palette-text-on-main-10);
+      @include section-title;
     }
 
     &__color {
       @include flex($align: center);
-      gap: space(1);
-      @include typography(label-small);
+      gap: space(2);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-20);
     }
 
     &__swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 1px solid var(--palette-border-10);
+      width: 16px;
+      height: 16px;
+      border-radius: $circle;
+      border: 1px solid var(--palette-border-20);
     }
 
     &__fields {
-      width: 100%;
-      @include flex(column);
-      gap: space(2);
-
-      @include media-query(medium) {
-        @include flex(row, $wrap: wrap);
-      }
+      @include detail-grid;
     }
 
     &__field {
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex(column);
-      gap: space(1);
-      background: rgba(var(--palette-background-rgb), 0.65);
-
-      @include media-query(medium) {
-        width: calc(33.333% - #{space(2)});
-      }
+      @include detail-field;
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__value {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      word-break: break-word;
+      @include detail-value;
 
       &--editable {
         @include flex($align: center);
@@ -623,8 +567,8 @@
     }
 
     &__delete {
+      @include button-outlined(error);
       min-width: 120px;
-      background-color: var(--palette-error);
 
       &--product {
         margin-inline-start: auto;
@@ -632,14 +576,7 @@
     }
 
     &__edit {
-      @include flex($align: center, $justify: center);
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      background: none;
-      color: var(--palette-primary);
-      cursor: pointer;
+      @include inline-button;
     }
   }
 </style>

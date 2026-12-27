@@ -35,18 +35,18 @@
   .seller-avatar {
     flex-shrink: 0;
     @include flex($align: center, $justify: center);
-    border-radius: 50%;
+    border-radius: $circle;
     overflow: hidden;
     border: 1px solid var(--palette-border-10);
-    background: color-mix(in srgb, var(--palette-primary) 12%, transparent);
-    color: var(--palette-primary);
+    background-color: var(--palette-surface-variant);
+    color: var(--palette-text-on-main-30);
     font-weight: 700;
 
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      background: white;
+      background-color: var(--palette-surface);
     }
   }
 </style>

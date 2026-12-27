@@ -178,68 +178,47 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .price-request-card {
-    width: 100%;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
 
     &__header {
-      @include flex($justify: space-between, $align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(4, space-between);
     }
 
-    &__headline {
-      @include flex(column);
-      gap: space(1);
+    &__headline,
+    &__current {
+      @include stack(1);
     }
 
-    &__title {
-      @include typography(title-medium);
+    &__title,
+    &__current-value {
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__code {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
-    }
-
-    &__current {
-      @include flex(column);
-      gap: space(1);
-    }
-
-    &__current-value {
-      @include typography(body-large);
-      font-weight: 700;
-      color: var(--palette-text-on-main-10);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__media {
-      width: 100%;
-      max-width: 160px;
+      width: 160px;
       height: 160px;
       border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
+      border-radius: $control-radius;
       overflow: hidden;
-      color: var(--palette-text-on-main-40);
       @include typography(body-small);
+      color: var(--palette-text-on-main-40);
       @include flex($justify: center, $align: center);
 
       img {
@@ -252,34 +231,30 @@
     &__requests {
       flex: 1;
       min-width: 0;
-      @include flex(column);
-      gap: space(2);
+      @include stack(2);
     }
 
     &__requests-header {
       @include flex($justify: space-between, $align: center);
+      gap: space(2);
     }
 
     &__select-all,
     &__use-price {
-      @include typography(label-medium);
-      color: var(--palette-primary);
-      cursor: pointer;
-      background: none;
-      border: none;
+      @include button;
+      @include button-text;
+      padding: 0 $control-padding;
     }
 
     &__request {
+      padding: space(2) space(3);
       border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex($justify: space-between, $align: center, $wrap: wrap);
-      gap: space(2);
+      border-radius: $control-radius;
+      @include row(3, space-between);
     }
 
     &__request-meta {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(3);
+      @include row(4);
       @include typography(body-small);
       color: var(--palette-text-on-main-30);
     }
@@ -297,10 +272,9 @@
     }
 
     &__price-form {
+      padding-top: space(4);
       border-top: 1px solid var(--palette-border-10);
-      padding-top: space(3);
-      @include flex(column);
-      gap: space(2);
+      @include stack(2);
     }
 
     &__price-row {
@@ -309,23 +283,18 @@
     }
 
     &__price-input {
-      flex: 1;
-      max-width: 280px;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2) space(3);
+      @include field;
+      flex: 0 1 280px;
     }
 
     &__hint {
       @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      color: var(--palette-text-on-main-40);
     }
-  }
 
-  @include media-query(medium) {
-    .price-request-card {
+    @include media-query(medium) {
       &__content {
-        @include flex(row);
+        flex-direction: row;
         align-items: flex-start;
       }
 

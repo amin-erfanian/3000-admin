@@ -27,27 +27,32 @@
 
 <style lang="scss" scoped>
   .header {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 200;
     width: 100%;
+    height: 64px;
+    padding: 0 $page-padding;
+    border-bottom: 1px solid var(--palette-border-10);
+    background-color: var(--palette-surface);
     @include flex($align: center, $justify: space-between);
     gap: space(4);
-    position: sticky;
-    background-color: white;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 20px 5%;
-    border-bottom: 1px solid var(--palette-outline-variant);
-    box-shadow: 0px 0px 24px rgba(0, 0, 0, 0.04);
-    z-index: 200;
 
     &__logo {
       @include flex($align: center);
       gap: space(2);
+      cursor: pointer;
+
+      img {
+        width: 28px;
+        height: 28px;
+      }
     }
 
-    &__assortment {
-      @include flex($align: center);
-      gap: space();
+    &__store-name {
+      @include typography(title-small);
+      color: var(--palette-text-on-main-10);
     }
 
     &__actions {
@@ -55,8 +60,9 @@
       gap: space(2);
     }
 
-    &__action-item {
-      cursor: pointer;
+    &__title {
+      @include button;
+      @include button-neutral;
     }
   }
 </style>

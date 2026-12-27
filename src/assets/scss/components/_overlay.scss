@@ -7,7 +7,7 @@
   position: fixed;
   z-index: 9999;
   transition: opacity 0.3s ease;
-  background-color: #00000080;
+  background-color: var(--palette-backdrop);
 
   @include flex(row, nowrap, center, center);
 }

@@ -54,33 +54,18 @@
   const removeItem = (item) => emit('remove', item);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .product-rejection-chips {
     width: 100%;
-    @include flex($align: center, $justify: flex-start);
-    flex-wrap: wrap;
-    gap: space(2);
+    @include row(2);
 
     &__chip {
-      @include flex($align: center, $justify: center);
-      gap: space(1);
-      border-radius: $radius-2x;
-      padding: space(1) space(2);
-      background-color: var(--palette-container-background);
-      color: var(--palette-text-on-main-20);
-      border: 1px solid var(--palette-border-10);
-    }
-
-    &__text {
-      @include typography(label-medium);
+      @include badge;
+      padding-inline-end: 0;
     }
 
     &__remove {
-      border: none;
-      cursor: pointer;
-      background-color: transparent;
-      color: var(--palette-text-on-main-30);
-      @include flex($align: center, $justify: center);
+      @include inline-button(error);
     }
 
     &__remove-icon {

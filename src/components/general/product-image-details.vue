@@ -148,117 +148,94 @@
       : '—';
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .image-details {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: space(3);
-    width: 100%;
+    @include detail-grid(280px);
 
     &__card {
-      @include flex(column);
-      gap: space(2);
+      @include detail-field;
+      gap: space(3);
       padding: space(3);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      background: rgba(var(--palette-background-rgb), 0.65);
-      transition: border-color 0.15s ease;
 
       &--rejected {
         border-color: var(--palette-error);
-        background: rgba(var(--palette-error-rgb), 0.04);
+        background-color: var(--palette-error-container);
       }
     }
 
     &__head {
       @include flex($align: center);
-      gap: space(2);
+      gap: space(3);
     }
 
     &__thumb {
       flex-shrink: 0;
       width: 64px;
       height: 64px;
-      border-radius: $radius-1x;
       border: 1px solid var(--palette-border-10);
+      border-radius: $radius-1x;
       overflow: hidden;
-      background: #fff;
+      background-color: var(--palette-surface);
 
       img {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: contain;
-        display: block;
       }
     }
 
     &__title {
       flex: 1;
       min-width: 0;
-      @include flex(column);
-      gap: space(1);
+      @include stack(1);
     }
 
     &__name {
-      @include typography(label-medium);
+      @include typography(body-medium);
       font-weight: 700;
       color: var(--palette-text-on-main-10);
     }
 
     &__tags {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
+      @include row(1);
     }
 
     &__tag {
-      @include typography(label-small);
-      padding: 1px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      color: var(--palette-primary);
-      background: rgba(var(--palette-primary-rgb), 0.12);
+      @include badge(primary);
 
       &--warning {
-        color: #8a5a00;
-        background: #fff4d6;
+        @include badge-tone(warning);
       }
 
       &--muted {
-        color: var(--palette-text-on-main-30);
-        background: var(--palette-border-10);
+        @include badge-tone(neutral);
       }
 
       &--error {
-        color: var(--palette-error);
-        background: rgba(var(--palette-error-rgb), 0.1);
+        @include badge-tone(error);
       }
     }
 
-    &__toggle {
-      flex-shrink: 0;
-    }
-
     &__rows {
-      @include flex(column);
-      gap: space(1);
+      @include stack(1);
       margin: 0;
     }
 
     &__row {
       @include flex($align: baseline, $justify: space-between);
-      gap: space(2);
+      gap: space(3);
 
       dt {
-        @include typography(label-small);
-        color: var(--palette-text-on-main-40);
+        @include detail-label;
         white-space: nowrap;
       }
 
       dd {
-        @include typography(body-small);
         margin: 0;
-        color: var(--palette-text-on-main-20);
-        text-align: left;
+        @include typography(body-small);
+        color: var(--palette-text-on-main-10);
+        text-align: end;
         word-break: break-word;
       }
     }

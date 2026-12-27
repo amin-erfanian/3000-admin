@@ -87,3 +87,27 @@ select:focus,
 [role='link']:focus {
   outline: none;
 }
+
+/* Keyboard focus stays visible */
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--palette-primary);
+  outline-offset: 1px;
+}
+
+/* Same checkbox and radio everywhere */
+input[type='checkbox'],
+input[type='radio'] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--palette-primary);
+  cursor: pointer;
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  cursor: not-allowed;
+}

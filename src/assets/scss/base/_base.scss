@@ -9,6 +9,9 @@ body {
 
 body {
   font-family: 'IranYekan';
+  font-size: 14px;
+  color: var(--palette-text-on-main-10);
+  background-color: var(--palette-background);
   -webkit-overflow-scrolling: touch;
   user-select: none;
 }

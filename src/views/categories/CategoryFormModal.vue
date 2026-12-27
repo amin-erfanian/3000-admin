@@ -440,76 +440,49 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
+    @include modal-overlay;
   }
 
   .modal {
-    background: white;
-    border-radius: 12px;
-    width: 90%;
-    max-width: 720px;
-    max-height: 90vh;
-    overflow: auto;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    @include modal-box(720px);
   }
 
   .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 1px solid #e5e7eb;
-  }
+    @include modal-header;
 
-  .modal-header h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
+    h3 {
+      @include section-title;
+    }
   }
 
   .modal-body {
-    padding: 24px;
+    @include modal-body;
   }
 
   .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 16px 24px;
-    border-top: 1px solid #e5e7eb;
+    @include modal-footer;
   }
 
   .category-image {
-    @include flex(column);
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: space(6);
+    @include flex(column, $align: center);
+    gap: space(2);
 
     &__box {
       position: relative;
       width: 120px;
       height: 120px;
       padding: 0;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      background: #f9fafb;
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      background-color: var(--palette-container-background);
       overflow: hidden;
       cursor: pointer;
-      transition: border-color 0.2s;
 
       &:hover:not(:disabled) {
-        border-color: #3b82f6;
+        border-color: var(--palette-primary);
       }
 
       &:disabled {
@@ -518,66 +491,49 @@
 
       &--empty {
         border-style: dashed;
-        border-color: #d1d5db;
       }
     }
 
     &__img {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     &__placeholder {
       width: 100%;
       height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #9ca3af;
+      @include flex(column, $align: center, $justify: center);
+      gap: space(1);
+      @include typography(body-small);
+      color: var(--palette-text-on-main-40);
     }
 
     &__edit {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: #3b82f6;
-      color: white;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+      bottom: space(1);
+      left: space(1);
+      width: $inline-control-size;
+      height: $inline-control-size;
+      border-radius: $radius-1x;
+      background-color: var(--palette-primary);
+      color: #ffffff;
+      @include flex($align: center, $justify: center);
     }
 
     &__loading {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.8);
-      font-size: 12px;
-      color: #374151;
+      @include flex($align: center, $justify: center);
+      background-color: var(--palette-surface);
+      @include typography(body-small);
+      color: var(--palette-text-on-main-20);
     }
 
     &__remove {
-      padding: 0;
-      background: none;
-      border: none;
-      font-size: 12px;
-      color: #dc2626;
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
+      @include button;
+      @include button-text(error);
     }
 
     &__input {
@@ -588,117 +544,51 @@
   .form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 20px;
+    align-items: start;
+    gap: space(4);
   }
 
   .form-grid__field--full {
     grid-column: 1 / -1;
   }
 
-  .checkbox {
-    display: flex;
-    align-items: center;
-  }
-
   .checkbox label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
-    cursor: pointer;
+    @include checkbox-label;
   }
 
-  .checkbox input[type='checkbox'] {
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
+  .btn-primary,
+  .btn-secondary {
+    @include button;
   }
 
   .btn-primary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
-  }
-
-  .btn-primary:hover {
-    background: #2563eb;
-  }
-
-  .btn-primary:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
+    @include button-filled;
   }
 
   .btn-secondary {
-    padding: 10px 20px;
-    background: #e5e7eb;
-    color: #374151;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
-  }
-
-  .btn-secondary:hover {
-    background: #d1d5db;
+    @include button-neutral;
   }
 
   .btn-close {
-    background: none;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-    color: #6b7280;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    @include icon-button;
+    font-size: 24px;
   }
 
-  .btn-close:hover {
-    color: #374151;
+  .type-field,
+  .public-ids {
+    @include stack(1.5);
   }
 
-  .type-field {
-    @include flex(column);
-    gap: 8px;
-
-    &__hint {
-      margin: 0;
-      font-size: 12px;
-      color: #6b7280;
-    }
-  }
-
+  .type-field__hint,
   .public-ids__inherited {
-    margin: 0;
-    font-size: 12px;
-    color: #1e40af;
+    @include typography(body-small);
+    color: var(--palette-text-on-main-40);
   }
 
   .error {
-    background: #fee2e2;
-    color: #991b1b;
-    margin-top: 16px;
-    padding: 12px 16px;
+    @include notice(error);
+    margin-top: space(4);
     text-align: center;
-    border-radius: 8px;
   }
 
   @media (max-width: 600px) {

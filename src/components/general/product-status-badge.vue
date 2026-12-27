@@ -46,33 +46,24 @@
   const badgeClass = computed(() => `status-badge ${badge.value.class}`);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .status-badge {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-block;
-    white-space: nowrap;
+    @include badge;
 
     &--success {
-      color: var(--palette-success-shade);
-      background: rgba(var(--palette-success-rgb), 0.15);
+      @include badge-tone(success);
     }
 
     &--warning {
-      color: var(--palette-warning);
-      background: color-mix(in srgb, var(--palette-warning) 15%, transparent);
+      @include badge-tone(warning);
     }
 
     &--error {
-      color: var(--palette-error);
-      background: rgba(var(--palette-error-rgb), 0.12);
+      @include badge-tone(error);
     }
 
     &--neutral {
-      color: var(--palette-text-on-main-30);
-      background: var(--palette-text-on-minor-40);
+      @include badge-tone(neutral);
     }
   }
 </style>

@@ -343,9 +343,7 @@
 
 <style lang="scss" scoped>
   .edit-brand {
-    @include flex(column);
-    gap: space(5);
-    padding: space(4);
+    @include stack(4);
 
     &__logo-row {
       @include flex(column, $align: center);
@@ -357,13 +355,13 @@
       width: 120px;
       height: 120px;
       padding: 0;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      background: rgba(var(--palette-background-rgb), 0.5);
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      background-color: var(--palette-container-background);
       overflow: hidden;
       cursor: pointer;
-      color: var(--palette-text-on-main-40);
       @include typography(body-small);
+      color: var(--palette-text-on-main-40);
       @include flex($align: center, $justify: center);
 
       &:hover:not(:disabled) {
@@ -387,13 +385,13 @@
 
     &__logo-edit {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: var(--palette-primary);
-      color: #fff;
+      bottom: space(1);
+      left: space(1);
+      width: $inline-control-size;
+      height: $inline-control-size;
+      border-radius: $radius-1x;
+      background-color: var(--palette-primary);
+      color: #ffffff;
       @include flex($align: center, $justify: center);
 
       :deep(svg) {
@@ -405,20 +403,16 @@
     &__logo-loading {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.8);
+      background-color: var(--palette-surface);
       color: var(--palette-text-on-main-20);
       @include flex($align: center, $justify: center);
     }
 
     &__link {
-      padding: 0;
-      border: none;
-      background: none;
-      cursor: pointer;
-      @include typography(label-small);
+      @include button;
 
       &--danger {
-        color: var(--palette-error);
+        @include button-text(error);
       }
     }
 
@@ -428,79 +422,43 @@
 
     &__field {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
+      @include stack(1.5);
     }
 
     &__chips {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
+      @include row(2);
     }
 
     &__chip {
-      @include flex($align: center);
-      gap: space(1);
-      padding: 2px space(2);
-      border-radius: 999px;
-      background: rgba(var(--palette-primary-rgb), 0.12);
-      color: var(--palette-primary);
-      @include typography(label-small);
+      @include badge(primary);
+      padding-inline-end: 0;
     }
 
     &__chip-remove {
-      padding: 0;
-      border: none;
-      background: none;
-      color: inherit;
-      cursor: pointer;
-      font-size: 16px;
-      line-height: 1;
+      @include inline-button;
     }
 
     &__search {
-      width: 100%;
-      padding: space(2) space(3);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-1x;
-      background: transparent;
-      color: var(--palette-text-on-main-20);
-      font: inherit;
-
-      &:focus {
-        outline: none;
-        border-color: var(--palette-primary);
-      }
+      @include field;
     }
 
     &__categories {
       max-height: 220px;
+      padding: space(3);
       overflow-y: auto;
-      padding: space(2);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      @include flex(column);
-      gap: space(1);
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      @include stack(2);
     }
 
-    &__category {
-      @include flex($align: center);
-      gap: space(2);
-      @include typography(body-small);
-      color: var(--palette-text-on-main-20);
-      cursor: pointer;
+    &__category,
+    &__checkbox {
+      @include checkbox-label;
     }
 
     &__hint {
       @include typography(body-small);
       color: var(--palette-text-on-main-40);
-    }
-
-    &__checkbox {
-      @include flex($align: center);
-      gap: space(2);
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      cursor: pointer;
     }
 
     &__footer {

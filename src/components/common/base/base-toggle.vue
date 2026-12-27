@@ -44,10 +44,10 @@
   .toggle-switch {
     position: relative;
     display: inline-block;
-    width: 36px;
-    height: 20px;
-    min-width: 36px;
     flex-shrink: 0;
+    width: 36px;
+    min-width: 36px;
+    height: 20px;
 
     input {
       opacity: 0;
@@ -57,14 +57,11 @@
 
     .slider {
       position: absolute;
+      inset: 0;
       cursor: pointer;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: #ccc;
-      transition: 0.4s;
-      border-radius: 34px;
+      background-color: var(--palette-border-20);
+      transition: background-color 0.2s ease;
+      border-radius: $pill;
 
       &:before {
         position: absolute;
@@ -73,9 +70,9 @@
         width: 14px;
         left: 3px;
         bottom: 3px;
-        background-color: white;
-        transition: 0.4s;
-        border-radius: 50%;
+        background-color: #ffffff;
+        transition: transform 0.2s ease;
+        border-radius: $circle;
       }
     }
 
@@ -85,6 +82,16 @@
 
     input:checked + .slider:before {
       transform: translateX(16px);
+    }
+
+    input:focus-visible + .slider {
+      outline: 2px solid var(--palette-primary);
+      outline-offset: 1px;
+    }
+
+    input:disabled + .slider {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 </style>

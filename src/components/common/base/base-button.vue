@@ -72,100 +72,47 @@
   const disabledButton = computed(() => props.isLoading || props.disabled);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+  // Every size has the same height; sizes only change the side padding
   .base-button {
-    $opacity: 0.4;
-
-    cursor: pointer;
-    min-height: 3rem;
-    transition: all 0.15s ease-in;
-    border-radius: $radius-4x;
-    @include typography(body-large);
-    @include flex(row, nowrap, center, center);
+    @include button;
 
     &--block {
       width: 100%;
+      flex-shrink: 1;
     }
 
     &--size-x-small {
-      min-height: 32px;
-      padding: 0 space(4);
-      border-radius: $radius-2x;
-      @include typography(body-small);
-    }
-
-    &--size-small {
-      min-height: 40px;
-      padding: 0 space(4);
-    }
-
-    &--size-medium {
-      min-height: 48px;
-      padding: 0 space(4);
-    }
-
-    &--size-large {
-      min-height: 56px;
-      padding: 0 space(4);
-    }
-
-    &--variant-text {
-      border: none;
-      color: var(--palette-primary);
-      background-color: transparent;
-
-      &:hover,
-      &:focus {
-        background-color: var(--palette-primary-shade);
-      }
-
-      &:disabled {
-        opacity: $opacity;
-        background-color: transparent;
-        color: var(--palette-disabled);
-      }
+      padding: 0 space(3);
     }
 
     &--variant-filled {
-      color: #fafafa;
-      border: none;
-      background-color: var(--palette-primary);
-
-      &:disabled {
-        box-shadow: none;
-        color: var(--palette-text-on-minor-10);
-        background-color: var(--palette-disabled);
-      }
+      @include button-filled;
     }
 
     &--variant-outlined {
-      color: var(--palette-primary);
-      background-color: transparent;
-      border: 1px solid var(--palette-primary);
+      @include button-outlined;
+    }
 
-      &:hover,
-      &:focus {
-        background-color: var(--palette-container-background);
-      }
+    &--variant-text {
+      @include button-text;
 
       &:disabled {
-        opacity: $opacity;
-        color: var(--palette-disabled);
-        background-color: transparent;
-        border-color: var(--palette-border-10);
+        opacity: 0.5;
       }
     }
 
     &--has-loading:disabled {
-      --loading-color: var(--palette-container-background);
-      --loading-size: 18px;
-      border: 1px solid var(--palette-border-10);
+      --loading-color: #ffffff;
+      --loading-size: 8px;
+      opacity: 1;
+      border-color: transparent;
       background-color: var(--palette-disabled);
     }
 
     &__content {
-      gap: space(2);
       @include flex(row, nowrap, center, center);
+      gap: space(2);
     }
   }
 </style>

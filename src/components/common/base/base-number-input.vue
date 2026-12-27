@@ -96,9 +96,11 @@
 </script>
 
 <style lang="scss" scoped>
+  // The bordered box around it is `field`, set by the parent
   .digit-input-container {
     display: flex;
     align-items: center;
+    height: 100%;
     overflow: hidden;
     width: v-bind('props.width');
 
@@ -116,9 +118,13 @@
     }
 
     .digit-input {
+      flex-grow: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
       border: none;
       outline: none;
-      flex-grow: 1;
+      @include typography(body-medium);
       color: var(--palette-text-on-main-10);
     }
   }

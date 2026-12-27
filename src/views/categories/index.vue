@@ -357,208 +357,103 @@
   });
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .categories-manager {
-    padding: 24px;
-    max-width: 1200px;
-    margin: 0 auto;
+    @include page;
   }
 
   .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
+    @include row(3, space-between);
+
+    h2 {
+      @include typography(title-medium);
+      font-size: 1.25rem;
+      color: var(--palette-text-on-main-10);
+    }
   }
 
   .batch-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 24px;
+    @include row(2, flex-end);
   }
 
-  .header h2 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 600;
+  .btn-primary,
+  .btn-success,
+  .btn-secondary,
+  .btn-danger {
+    @include button;
   }
 
   .btn-primary {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
+    @include button-filled;
   }
 
-  .btn-primary:hover {
-    background: #2563eb;
-  }
-
+  // Batch import: a secondary action, so it does not compete with the main button
   .btn-success {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    background: #16a34a;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
-  }
-
-  .btn-success:hover {
-    background: #15803d;
+    @include button-outlined;
   }
 
   .btn-secondary {
-    padding: 10px 20px;
-    background: #e5e7eb;
-    color: #374151;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
-  }
-
-  .btn-secondary:hover {
-    background: #d1d5db;
+    @include button-neutral;
   }
 
   .btn-danger {
-    padding: 10px 20px;
-    background: #ef4444;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
-  }
-
-  .btn-danger:hover {
-    background: #dc2626;
-  }
-
-  .btn-danger:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
+    @include button-filled(error);
   }
 
   .btn-close {
-    background: none;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-    color: #6b7280;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .btn-close:hover {
-    color: #374151;
-  }
-
-  .loading,
-  .error {
-    padding: 20px;
-    text-align: center;
-    border-radius: 8px;
-  }
-
-  .loading {
-    background: #f3f4f6;
-    color: #6b7280;
-  }
-
-  .error {
-    background: #fee2e2;
-    color: #991b1b;
-    margin-bottom: 16px;
-  }
-
-  .tree-container {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 16px;
-  }
-
-  .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-  }
-
-  .modal {
-    background: white;
-    border-radius: 12px;
-    width: 90%;
-    max-width: 600px;
-    max-height: 90vh;
-    overflow: auto;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  }
-
-  .modal-small {
-    max-width: 400px;
-  }
-
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .modal-header h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-  }
-
-  .modal-body {
-    padding: 24px;
-  }
-
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 16px 24px;
-    border-top: 1px solid #e5e7eb;
+    @include icon-button;
+    font-size: 24px;
   }
 
   .icon {
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1;
+  }
+
+  .loading {
+    @include empty-state;
+  }
+
+  .error {
+    @include notice(error);
+    text-align: center;
+  }
+
+  .tree-container {
+    @include card(2);
+    padding: space(4);
+  }
+
+  .modal-overlay {
+    @include modal-overlay;
+  }
+
+  .modal {
+    @include modal-box(600px);
+  }
+
+  .modal-small {
+    max-width: 480px;
+  }
+
+  .modal-header {
+    @include modal-header;
+
+    h3 {
+      @include section-title;
+    }
+  }
+
+  .modal-body {
+    @include modal-body;
+
+    .error {
+      margin-top: space(4);
+    }
+  }
+
+  .modal-footer {
+    @include modal-footer;
   }
 
   .excel-input {
@@ -566,24 +461,18 @@
   }
 
   .excel-modal-hint {
-    margin: 0 0 20px;
-    font-size: 14px;
-    color: #4b5563;
-    line-height: 1.8;
+    margin-bottom: space(4);
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-20);
+  }
+
+  ul.excel-modal-hint {
+    @include stack(2);
+    padding-inline-start: space(5);
+    list-style: disc;
   }
 
   .excel-modal-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .excel-modal-actions button {
-    justify-content: center;
-  }
-
-  .btn-success:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
+    @include row(2, flex-end);
   }
 </style>

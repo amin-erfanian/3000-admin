@@ -85,39 +85,35 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
+  .overlay {
+    padding: 0;
+  }
+
   .bottom-sheet {
+    position: relative;
     width: 100%;
     max-height: 100%;
     margin-top: auto;
-    transition: all 0.3s ease-in-out;
-    border-top-left-radius: $radius-4x;
-    border-top-right-radius: $radius-4x;
-    background-color: var(--palette-background);
     overflow: hidden;
-    @include flex(column, nowrap, center);
-    position: relative;
+    @include flex(column, $align: stretch);
+    border-radius: $radius-3x $radius-3x 0 0;
+    background-color: var(--palette-surface);
+    transition: transform 0.3s ease;
 
     &__header {
-      width: 100%;
-      min-height: 60px;
-      @include flex($justify: space-between, $align: center);
-      padding: space(4) space(8);
-      border-bottom: 1px solid var(--palette-border-10);
-      z-index: 10;
+      @include modal-header;
+      padding: space(3) space(4);
     }
 
     &__header-title {
-      @include typography(title-small);
-      color: var(--palette-text-on-main-10);
+      @include section-title;
     }
 
     &__content {
-      width: 100%;
-      height: 100%;
-      overflow-y: auto;
+      @include modal-body;
+      padding: space(4);
       overflow-x: hidden;
-      padding: space(6) space(5);
 
       &.noscroll {
         @include hide-scrollbar();
@@ -125,24 +121,17 @@
     }
 
     &__footer {
-      width: 100%;
-      gap: space(2);
-      padding: space(4);
-      @include flex(row, nowrap, center, center);
-      border-top: 1px solid var(--palette-border-10);
+      @include modal-footer;
+      padding: space(3) space(4);
     }
 
     &__icon-wrapper {
-      @include flex($align: center, $justify: center);
-      width: 32px;
-      height: 32px;
+      @include icon-button;
     }
 
     &__icon {
-      cursor: pointer;
       width: 24px;
       height: 24px;
-      color: #fafafa;
     }
   }
 

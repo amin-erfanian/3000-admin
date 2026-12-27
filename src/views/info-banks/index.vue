@@ -562,17 +562,17 @@
   .info-banks {
     // Cancels the layout's content padding so the bank list sits against the
     // navigation sidebar; the panel scrolls on its own
-    margin: calc(-1 * #{space(10)});
-    height: calc(100% + #{space(20)});
+    margin: -$page-padding;
+    height: calc(100% + #{$page-padding * 2});
     @include flex($align: stretch);
 
     &__sidebar {
-      width: 280px;
       flex-shrink: 0;
-      @include flex(column, $align: stretch);
+      width: 280px;
       min-height: 0;
-      background-color: white;
-      border-left: 1px solid var(--palette-outline-variant);
+      @include flex(column, $align: stretch);
+      border-left: 1px solid var(--palette-border-10);
+      background-color: var(--palette-surface);
     }
 
     &__sidebar-head {
@@ -584,91 +584,64 @@
     &__sidebar-title {
       @include flex($align: center);
       gap: space(2);
-      @include typography(label-medium);
-      font-weight: 700;
-      color: var(--palette-text-on-main-10);
+      @include section-title;
     }
 
     &__sidebar-search {
-      padding: 0 space(4) space(3);
-      border-bottom: 1px solid var(--palette-outline-variant);
+      padding: 0 space(4) space(4);
+      border-bottom: 1px solid var(--palette-border-10);
     }
 
     &__bank-list {
       flex: 1;
       min-height: 0;
+      padding: space(3);
       overflow-y: auto;
-      @include flex(column, $align: stretch);
-      gap: space(1);
-      padding: space(2);
+      @include stack(1);
     }
 
     &__panel {
       flex: 1;
       min-width: 0;
+      padding: $page-padding;
       overflow-y: auto;
-      padding: space(10);
-      @include flex(column, $align: stretch);
-      gap: space(6);
+      @include stack(6);
     }
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__bank {
+      flex-shrink: 0;
       width: 100%;
-      @include flex($align: center, $justify: space-between);
-      gap: space(2);
       padding: space(2) space(3);
       border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--palette-text-on-main-20);
+      border-radius: $control-radius;
+      background-color: transparent;
+      @include flex($align: center, $justify: space-between);
+      gap: space(2);
       @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
       text-align: start;
       cursor: pointer;
-      transition: background-color 0.2s ease;
+      transition: background-color 0.15s ease;
 
       &:hover {
-        background-color: var(--palette-surface-variant, #f3f4f6);
+        background-color: var(--palette-surface-variant);
       }
 
-      &--active {
-        background-color: var(--palette-primary-container, #e0e7ff);
+      &--active,
+      &--active:hover {
+        background-color: var(--palette-primary-container);
         color: var(--palette-primary);
-        font-weight: 600;
-
-        .info-banks__count {
-          background: var(--palette-primary);
-          color: #fafafa;
-        }
+        font-weight: 700;
       }
     }
 
     &__bank-name {
-      @include flex(column);
-      gap: 2px;
       min-width: 0;
+      @include flex(column);
 
       > span {
         max-width: 100%;
@@ -679,41 +652,33 @@
     }
 
     &__count {
-      min-width: 24px;
-      padding: 0 space(1);
-      border-radius: 10px;
-      background: var(--palette-surface-variant, #f3f4f6);
-      color: var(--palette-text-on-main-30);
-      @include typography(body-small);
-      text-align: center;
+      @include count-pill;
+      font-weight: 400;
     }
 
     &__cell-empty {
       padding: space(6);
       text-align: center;
+      @include typography(body-medium);
       color: var(--palette-text-on-main-40);
     }
 
     &__bank-info {
-      @include flex($justify: space-between, $align: flex-start, $wrap: wrap);
-      gap: space(4);
-      padding: space(4);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
+      @include card;
+      @include row(4, space-between);
+      align-items: flex-start;
     }
 
     &__bank-text {
-      @include flex(column);
-      gap: space(2);
+      flex: 1 1 320px;
       min-width: 0;
+      @include stack(2);
     }
 
     &__bank-title {
       @include flex($align: center);
       gap: space(2);
-      @include typography(label-medium);
-      font-weight: 700;
-      color: var(--palette-text-on-main-10);
+      @include section-title;
     }
 
     &__bank-actions {
@@ -722,43 +687,36 @@
     }
 
     &__danger {
-      color: var(--palette-error);
-      border-color: var(--palette-error);
+      @include button-outlined(error);
     }
 
     &__attributes {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
+      @include row(1);
     }
 
     &__chip {
-      padding: 2px space(2);
-      border-radius: 10px;
-      background: var(--palette-primary-container, #e0e7ff);
-      color: var(--palette-primary);
-      @include typography(body-small);
+      @include badge(primary);
     }
 
     &__muted {
-      @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
     }
 
     &__mono {
       font-family: monospace;
-      font-size: 12px;
-      color: var(--palette-text-on-main-30);
+      @include typography(body-small);
+      color: var(--palette-text-on-main-40);
       direction: ltr;
       unicode-bidi: isolate;
     }
 
     &__toolbar {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(3);
+      @include toolbar;
     }
 
     &__search {
-      flex: 1 1 320px;
+      flex: 1 1 280px;
     }
 
     &__statuses {
@@ -766,111 +724,67 @@
       gap: space(1);
     }
 
-    // matches the `small` outlined BaseTextInput
     &__toggle {
-      box-sizing: border-box;
-      min-height: 40px;
-      padding: space(1) space(3);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      background-color: transparent;
-      color: var(--palette-text-on-main-20);
-      @include typography(body-medium);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      &--active {
-        background-color: var(--palette-primary);
-        border-color: var(--palette-primary);
-        color: #fafafa;
-      }
+      @include toggle-button;
     }
 
     &__table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
+      flex-shrink: 0;
+      @include table-wrapper;
     }
 
     &__table {
-      width: 100%;
-      border-collapse: collapse;
-      @include typography(body-small);
-
-      th,
-      td {
-        padding: space(2) space(3);
-        text-align: start;
-        border-bottom: 1px solid var(--palette-border-10);
-        white-space: nowrap;
-      }
-
-      th {
-        background: var(--palette-surface-variant, #f9fafb);
-        color: var(--palette-text-on-main-30);
-        font-weight: 600;
-      }
-
-      tbody tr:last-child td {
-        border-bottom: none;
-      }
+      @include table;
     }
 
-    &__row--off td {
+    &__table &__cell-empty {
+      padding: space(10) space(6);
+      text-align: center;
       color: var(--palette-text-on-main-40);
     }
 
+    &__table &__row--off td,
+    &__table &__muted {
+      color: var(--palette-text-on-main-40);
+    }
+
+    &__table &__mono {
+      text-align: right;
+    }
+
     &__title-cell {
-      font-weight: 600;
-      color: var(--palette-text-on-main-10);
+      font-weight: 700;
     }
 
     &__link {
       color: var(--palette-primary);
-      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
     }
 
     &__status {
       @include flex($align: center);
       gap: space(2);
+      color: var(--palette-success);
       white-space: nowrap;
-      color: #166534;
 
       &--off {
-        color: #6b7280;
+        color: var(--palette-text-on-main-40);
       }
     }
 
-    &__row-actions {
-      @include flex($align: center);
-      gap: space(1);
+    &__table &__row-actions {
+      width: 1px;
     }
 
     &__icon-button {
-      @include flex($align: center, $justify: center);
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: $radius-2x;
-      background: transparent;
-      color: var(--palette-text-on-main-30);
-      font-size: 16px;
-      cursor: pointer;
-
-      &:hover {
-        background: var(--palette-surface-variant, #f3f4f6);
-        color: var(--palette-primary);
-      }
-
-      &--danger:hover {
-        color: var(--palette-error);
-      }
+      @include icon-button;
     }
 
     &__pagination {
-      @include flex($align: center, $justify: center);
+      @include pagination-row;
     }
   }
 </style>

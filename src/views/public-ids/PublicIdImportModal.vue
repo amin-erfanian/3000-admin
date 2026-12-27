@@ -154,27 +154,24 @@
 
 <style lang="scss" scoped>
   .public-id-import {
-    @include flex(column);
-    gap: space(4);
+    @include stack(4);
 
     &__hint {
-      @include flex(column);
-      gap: space(2);
-      padding-inline-start: space(4);
+      @include stack(2);
+      padding-inline-start: space(5);
       list-style: disc;
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-20);
 
       code {
         padding: 0 space(1);
-        border-radius: 4px;
-        background: var(--palette-surface-variant, #f3f4f6);
+        border-radius: $radius-1x;
+        background-color: var(--palette-surface-variant);
       }
     }
 
     &__actions {
-      @include flex($align: center);
-      gap: space(2);
+      @include row(2);
     }
 
     &__file {
@@ -182,17 +179,12 @@
     }
 
     &__errors {
-      padding: space(3);
-      border-radius: $radius-2x;
-      background: #fef2f2;
-      color: #991b1b;
-      @include typography(body-small);
+      @include notice(error);
 
       ul {
-        @include flex(column);
-        gap: space(1);
+        @include stack(1);
         margin-top: space(2);
-        padding-inline-start: space(4);
+        padding-inline-start: space(5);
         list-style: disc;
       }
     }
@@ -202,11 +194,7 @@
     }
 
     &__result {
-      padding: space(3);
-      border-radius: $radius-2x;
-      background: #ecfdf5;
-      color: #065f46;
-      @include typography(body-small);
+      @include notice(success);
     }
   }
 </style>

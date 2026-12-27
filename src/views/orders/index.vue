@@ -350,41 +350,14 @@
 
 <style lang="scss" scoped>
   .order-list {
-    width: 100%;
-    @include flex(column);
-    gap: space(6);
-
-    &__heading {
-      width: 100%;
-    }
+    @include page;
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__toolbar {
-      width: 100%;
-      @include flex($align: center, $wrap: wrap);
-      gap: space(3);
+      @include toolbar;
     }
 
     &__search {
@@ -392,177 +365,100 @@
     }
 
     &__seller {
-      flex: 0 1 260px;
+      flex: 0 1 240px;
       min-width: 200px;
     }
 
     &__statuses {
       width: 100%;
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(2);
     }
 
-    // matches the `small` outlined BaseTextInput
     &__toggle {
-      box-sizing: border-box;
-      min-height: 40px;
-      padding: space(1) space(3);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      background-color: transparent;
-      color: var(--palette-text-on-main-20);
-      @include typography(body-medium);
-      @include flex($align: center);
-      gap: space(2);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      &--active {
-        background-color: var(--palette-primary);
-        border-color: var(--palette-primary);
-        color: #fafafa;
-      }
+      @include toggle-button;
     }
 
     &__count {
-      min-width: 22px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: color-mix(in srgb, currentColor 15%, transparent);
-      @include typography(label-small);
-      text-align: center;
+      @include count-pill;
     }
 
     &__clear {
-      border: none;
-      background: none;
-      padding: 0;
-      color: var(--palette-error);
-      @include typography(body-medium);
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
+      @include button;
+      @include button-text(error);
+      padding: 0 $control-padding;
     }
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
+      @include empty-state;
     }
 
     &__pagination {
-      width: 100%;
-      @include flex($align: center, $justify: center);
-      margin-top: 12px;
+      @include pagination-row;
     }
   }
 
   .order-card {
-    width: 100%;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
 
     &__header {
-      @include flex($justify: space-between, $align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(2, space-between);
     }
 
     &__headline {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(2);
     }
 
     &__code {
-      @include typography(title-medium);
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__date {
       @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      color: var(--palette-text-on-main-40);
     }
 
     &__badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-
-      &--warning {
-        color: var(--palette-warning);
-        background: color-mix(in srgb, var(--palette-warning) 15%, transparent);
-      }
-
-      &--info {
-        color: var(--palette-primary);
-        background: color-mix(in srgb, var(--palette-primary) 12%, transparent);
-      }
-
-      &--success {
-        color: var(--palette-success-shade);
-        background: rgba(var(--palette-success-rgb), 0.15);
-      }
-
-      &--neutral {
-        color: var(--palette-text-on-main-30);
-        background: var(--palette-text-on-minor-40);
-      }
+      @include badge;
+      @include badge-tones;
     }
 
     &__meta {
+      @include detail-grid(180px);
       margin: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: space(3);
 
       dt {
-        @include typography(label-small);
-        color: var(--palette-text-on-main-40);
-        margin-bottom: 2px;
+        @include detail-label;
       }
 
       dd {
         margin: 0;
-        @include typography(body-medium);
-        color: var(--palette-text-on-main-10);
+        @include detail-value;
+        // keeps left-to-right values (phone, reference) lined up with their label
+        text-align: right;
 
         small {
-          color: var(--palette-text-on-main-30);
+          @include typography(body-small);
+          color: var(--palette-text-on-main-40);
         }
       }
     }
 
     &__items {
-      list-style: none;
-      margin: 0;
-      padding: 0;
       border-top: 1px solid var(--palette-border-10);
-      @include flex(column);
+      @include flex(column, $align: stretch);
     }
 
     &__item {
-      @include flex($justify: space-between, $align: center, $wrap: wrap);
-      gap: space(2);
+      min-height: 48px;
       padding: space(2) 0;
       border-bottom: 1px solid var(--palette-border-10);
+      @include row(3, space-between);
     }
 
     &__item-title {
@@ -570,26 +466,27 @@
       color: var(--palette-text-on-main-10);
 
       small {
-        color: var(--palette-text-on-main-30);
+        @include typography(body-small);
+        color: var(--palette-text-on-main-40);
       }
     }
 
     &__item-meta {
       @include flex($align: center);
-      gap: space(3);
-      @include typography(body-small);
+      gap: space(4);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-30);
     }
 
     &__footer {
-      @include flex($justify: space-between, $align: center, $wrap: wrap);
-      gap: space(2);
+      min-height: $control-height;
+      @include row(3, space-between);
     }
 
     &__history,
     &__waiting {
       @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      color: var(--palette-text-on-main-40);
     }
   }
 </style>

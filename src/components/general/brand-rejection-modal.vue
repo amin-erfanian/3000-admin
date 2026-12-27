@@ -127,20 +127,18 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .brand-rejection-modal {
-    @include flex(column);
-    gap: space(4);
     width: 100%;
+    @include stack(4);
 
     &__title {
-      @include typography(label-large);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-20);
     }
 
     &__selection {
-      @include flex(column);
-      gap: space(2);
+      @include stack(2);
     }
 
     &__actions {

@@ -139,19 +139,20 @@
   );
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   // One horizontal row: label, filters, actions. Wraps only when the page is too narrow.
   .filter {
-    width: 100%;
-    @include flex($align: center, $wrap: wrap);
-    gap: space(3);
+    @include card;
+    @include row(3);
+    padding: space(4);
 
     &__icon-wrapper {
       flex-shrink: 0;
-      @include flex($align: center, $justify: center);
-      gap: space();
-      color: var(--palette-text-on-main-20);
+      height: $control-height;
+      @include flex($align: center);
+      gap: space(2);
       @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
 
       &--active {
         color: var(--palette-primary);
@@ -159,49 +160,49 @@
     }
 
     &__items {
-      flex: 1 1 auto;
-      min-width: 0;
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      flex: 1 1 0;
+      min-width: min(100%, 480px);
+      @include row(3);
     }
 
     &__text {
-      flex: 0 1 220px;
-      min-width: 160px;
+      flex: 1 1 160px;
+      width: auto;
+      max-width: 240px;
     }
 
-    // Joined buttons with one outline, matching the `small` outlined BaseTextInput height
+    // Joined buttons with one outline, the same height as the inputs next to them
     &__segment {
       flex-shrink: 0;
+      height: $control-height;
       @include flex($align: stretch);
       border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
+      border-radius: $control-radius;
+      background-color: var(--palette-surface);
       overflow: hidden;
     }
 
     &__toggle {
-      box-sizing: border-box;
-      min-height: 38px;
-      padding: space(1) space(3);
+      padding: 0 $control-padding;
       border: none;
       background-color: transparent;
-      color: var(--palette-text-on-main-20);
       @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.15s ease;
 
       & + & {
         border-inline-start: 1px solid var(--palette-border-20);
       }
 
       &:hover:not(.filter__toggle--active) {
-        background-color: color-mix(in srgb, var(--palette-primary) 8%, transparent);
+        background-color: var(--palette-surface-variant);
       }
 
       &--active {
         background-color: var(--palette-primary);
-        color: #fafafa;
+        color: #ffffff;
       }
     }
 

@@ -28,16 +28,8 @@
           class="field__icon"
         />
       </slot>
-
-      <!-- <span v-if="hint" class="field__hint-bullet" /> -->
-      <span
-        v-if="hint"
-        class="field__hint"
-        :style="{ backgroundColor: `var(--palette-${props.hintBackground})` }"
-      >
-        {{ hint }}
-      </span>
     </div>
+    <span v-if="hint" class="field-wrapper__hint">{{ hint }}</span>
   </div>
 </template>
 
@@ -184,106 +176,56 @@
   .field-wrapper {
     width: 100%;
     @include flex(column);
-    gap: space();
+    gap: space(1.5);
 
-    &__label {
-      @include flex($align: center);
-      gap: space(2);
+    // Below the input, in the flow, so it never covers the border or the next field
+    &__hint {
+      width: 100%;
+      direction: rtl;
+      text-align: right;
+      @include typography(body-small);
+      color: var(--palette-text-on-main-40);
     }
 
-    &__label-text {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
-    }
-
-    &__label-star {
-      @include typography(body-medium);
+    .field--has-error + &__hint {
       color: var(--palette-error);
     }
 
-    &__field {
-      width: 100%;
-      position: relative;
-    }
-
     .field {
-      --border-color: var(--palette-border-20);
-      padding: space(2) space(4);
-      gap: space(2.5);
-      transition: all 0.2s ease;
-      border-radius: $radius-2x;
-
-      background-color: transparent;
-      @include flex(row, nowrap, center, center);
-
-      &__hint {
-        position: absolute;
-        padding: 0 space(2);
-        bottom: 0;
-        transform: translateY(50%);
-        right: 16px;
-        color: var(--border-color);
-        @include typography(body-small);
-      }
-
-      &--has-error {
-        --border-color: var(--palette-error);
-      }
-
-      &--x-small {
-        min-height: 32px;
-        padding: space(0.5) space(2);
-        gap: space(1.5);
-
-        .field__input {
-          @include typography(body-small);
-        }
-      }
-
-      &--small {
-        min-height: 40px;
-        padding: space(1) space(3);
-        gap: space(2);
-      }
+      @include field;
+      position: relative;
+      @include flex($align: center);
+      gap: space(2);
 
       &--text {
-        border: none;
+        border-color: transparent;
       }
 
-      &--outlined {
-        border: 1px solid var(--border-color);
-      }
-
-      &__hint-bullet {
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 10px;
-        height: 10px;
-        border-radius: $circle;
-        background-color: var(--border-color);
+      &--has-error,
+      &--has-error:hover,
+      &--has-error:focus-within {
+        border-color: var(--palette-error);
       }
 
       &__icon {
-        color: var(--palette-text-on-main-10);
+        flex-shrink: 0;
+        font-size: 18px;
+        color: var(--palette-text-on-main-40);
       }
 
       &__input {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
         border: none;
         outline: none;
-        padding: 0;
-        width: 100%;
         background-color: transparent;
         color: var(--palette-text-on-main-10);
         @include typography(body-medium);
 
-        &--hidden {
-          opacity: 0;
-        }
-
-        &:disabled {
-          color: var(--palette-text-on-main-30);
+        &::placeholder {
+          color: var(--palette-disabled);
         }
 
         &:-webkit-autofill {
@@ -293,8 +235,8 @@
       }
 
       &:has(&__input:disabled) {
-        opacity: 0.5;
-        --border-color: var(--palette-text-on-main-30);
+        opacity: 0.6;
+        background-color: var(--palette-surface-variant);
       }
     }
   }

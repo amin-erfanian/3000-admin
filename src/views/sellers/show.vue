@@ -305,60 +305,40 @@
 
 <style lang="scss" scoped>
   .seller-details {
-    width: 100%;
-    @include flex(column);
+    @include page;
     gap: space(4);
 
     &__back {
+      @include button;
+      @include button-neutral;
       align-self: flex-start;
-      @include flex($align: center);
-      gap: space(1);
-      border: none;
-      background: none;
-      padding: 0;
-      color: var(--palette-primary);
-      @include typography(body-medium);
-      cursor: pointer;
 
-      &:hover {
-        text-decoration: underline;
+      svg {
+        width: 18px;
+        height: 18px;
       }
     }
 
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
+      @include empty-state;
     }
 
     &__grid {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
       gap: space(4);
     }
 
     &__description {
-      margin: 0;
       white-space: pre-line;
       @include typography(body-medium);
       color: var(--palette-text-on-main-20);
-      line-height: 1.9;
     }
   }
 
   .card {
-    width: 100%;
-    box-sizing: border-box;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
 
     &__head {
       @include flex($align: center, $justify: space-between);
@@ -366,16 +346,12 @@
     }
 
     &__title {
-      margin: 0;
-      @include typography(label-medium);
-      font-weight: 800;
-      color: var(--palette-text-on-main-10);
+      @include section-title;
     }
 
     &__link {
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-primary);
-      text-decoration: none;
 
       &:hover {
         text-decoration: underline;
@@ -383,41 +359,34 @@
     }
 
     &__empty {
-      margin: 0;
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-40);
     }
   }
 
   .seller-header {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: space(4);
+    @include row(4);
 
     &__main {
       flex: 1 1 320px;
-      @include flex(column);
-      gap: space(2);
+      min-width: 0;
+      @include stack(2);
     }
 
     &__headline {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(2);
     }
 
     &__title {
-      margin: 0;
       @include typography(title-medium);
-      font-weight: 800;
       color: var(--palette-text-on-main-10);
     }
 
     &__meta {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1) space(4);
-      @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      @include row(4);
+      row-gap: space(1);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
 
       b {
         color: var(--palette-text-on-main-10);
@@ -425,17 +394,17 @@
     }
 
     &__rating {
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-20);
 
       small {
+        @include typography(body-small);
         color: var(--palette-text-on-main-40);
       }
     }
 
     &__actions {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      @include row(2);
     }
   }
 
@@ -443,142 +412,87 @@
     width: 100%;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: space(3);
+    gap: space(4);
   }
 
   .stat {
+    @include card(1);
     padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(1);
 
     &__label {
-      @include typography(label-small);
+      @include typography(body-small);
       color: var(--palette-text-on-main-40);
     }
 
-    &__value {
+    &__value,
+    &__value--money {
       @include typography(title-medium);
-      font-weight: 800;
       color: var(--palette-text-on-main-10);
-
-      &--money {
-        @include typography(label-medium);
-        font-weight: 800;
-      }
     }
 
     &__hint {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-30);
+      @include typography(body-small);
+      color: var(--palette-text-on-main-40);
     }
   }
 
   .fields {
+    @include detail-grid(160px);
+    gap: space(4);
     margin: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: space(3);
 
     dt {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
-      margin-bottom: 2px;
+      @include detail-label;
     }
 
     dd {
       margin: 0;
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
-      word-break: break-word;
+      @include detail-value;
       text-align: right;
     }
   }
 
   .list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    @include flex(column);
+    @include flex(column, $align: stretch);
 
     li + li {
       border-top: 1px solid var(--palette-border-10);
     }
 
     &__item {
+      min-height: 56px;
+      padding: space(2) 0;
       @include flex($align: center, $justify: space-between);
-      gap: space(2);
-      padding: space(2) space(1);
-      border-radius: $radius-2x;
-      text-decoration: none;
+      gap: space(3);
       color: var(--palette-text-on-main-10);
-      transition: background-color 0.15s ease;
 
       &:hover {
-        background: color-mix(in srgb, var(--palette-primary) 5%, transparent);
+        background-color: var(--palette-container-background);
       }
     }
 
     &__title {
-      @include flex(column);
-      gap: 2px;
       min-width: 0;
+      @include flex(column);
       @include typography(body-medium);
 
       small {
         @include typography(label-small);
-        color: var(--palette-text-on-main-30);
-        text-align: right;
+        color: var(--palette-text-on-main-40);
       }
     }
 
     &__side {
       @include flex($align: center);
-      gap: space(2);
-      white-space: nowrap;
-      @include typography(body-small);
+      gap: space(3);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-20);
+      white-space: nowrap;
     }
   }
 
   .badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-
-    &--warning {
-      color: var(--palette-warning);
-      background: color-mix(in srgb, var(--palette-warning) 15%, transparent);
-    }
-
-    &--info {
-      color: var(--palette-primary);
-      background: color-mix(in srgb, var(--palette-primary) 12%, transparent);
-    }
-
-    &--success {
-      color: var(--palette-success-shade);
-      background: rgba(var(--palette-success-rgb), 0.15);
-    }
-
-    &--danger {
-      color: var(--palette-error);
-      background: color-mix(in srgb, var(--palette-error) 12%, transparent);
-    }
-
-    &--neutral {
-      color: var(--palette-text-on-main-30);
-      background: var(--palette-text-on-minor-40);
-    }
-
-    &--outline {
-      color: var(--palette-warning);
-      border: 1px dashed var(--palette-warning);
-      padding: 2px 9px;
-    }
+    @include badge;
+    @include badge-tones;
   }
 </style>

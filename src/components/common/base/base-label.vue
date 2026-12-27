@@ -21,15 +21,14 @@
 <style lang="scss" scoped>
   .label {
     @include flex($align: center);
-    gap: space(2);
+    gap: space(1);
+    @include typography(body-medium);
 
     &__text {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
+      color: var(--palette-text-on-main-20);
     }
 
     &__star {
-      @include typography(body-medium);
       color: var(--palette-error);
     }
   }

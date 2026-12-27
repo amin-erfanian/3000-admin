@@ -91,54 +91,44 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .reference-price-modal {
-    @include flex(column);
-    gap: space(4);
     width: 100%;
+    @include stack(4);
 
     &__field {
       width: 100%;
-      @include flex(column);
-      gap: space(1);
     }
 
     &__current,
     &__row {
       width: 100%;
+      min-height: $control-height;
       @include flex($align: center, $justify: space-between);
-      gap: space(3);
+      gap: space(4);
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-30);
       white-space: nowrap;
     }
 
     &__value {
-      @include typography(body-large);
-      font-weight: 700;
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
     }
 
     &__input {
+      @include field;
       flex: 0 1 220px;
-      min-width: 0;
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      padding: space(2) space(3);
     }
 
     &__actions {
       width: 100%;
-      @include flex($align: center);
-      gap: space(4);
-
-      > * {
-        flex: 1 1 0;
-        min-width: 0;
-      }
+      margin-top: space(2);
+      @include flex($align: center, $justify: flex-end);
+      gap: space(2);
     }
   }
 </style>

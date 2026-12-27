@@ -256,91 +256,52 @@
 
 <style lang="scss" scoped>
   .process-list {
-    width: 100%;
-    @include flex(column);
-    gap: space(10);
-
-    &__heading {
-      width: 100%;
-    }
+    @include page;
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__toolbar {
-      width: 100%;
-      @include flex($align: center, $justify: flex-end);
+      @include toolbar;
+      justify-content: flex-end;
     }
+
     &__content {
       width: 100%;
     }
 
     &__empty {
-      width: 100%;
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(8);
-      text-align: center;
-      color: var(--palette-text-on-main-40);
-      @include typography(body-medium);
+      @include empty-state;
     }
   }
 
   .rules-cards {
-    width: 100%;
-    @include flex(column, nowrap, stretch);
-    gap: space(3);
+    @include table-wrapper;
 
-    // The header card and every row card must share the exact same
-    // column tracks so each header (عرض/طول/ارتفاع/قیمت) starts at the
-    // same x-point as its values below. They therefore get an identical
-    // box model: full width, same padding, same border, same grid.
+    // The header and every row share the same column tracks and padding, so each
+    // header (عرض/طول/ارتفاع/قیمت) starts at the same x-point as its values below.
     &__head,
     &__row {
       width: 100%;
-      box-sizing: border-box;
       display: grid;
       grid-template-columns: 1.5fr 1.5fr 1.5fr 1.2fr;
       gap: space(3);
       align-items: center;
-      padding: space(4) space(5);
-      border-radius: $radius-3x;
+      padding: space(2) space(4);
     }
 
     &__head {
-      background-color: var(--palette-surface-variant);
-      border: 1px solid var(--palette-border-10);
-      @include typography(body-small);
-      font-weight: 700;
-      color: var(--palette-text-on-main-20);
+      min-height: 44px;
+      background-color: var(--palette-container-background);
     }
 
     &__row {
-      background-color: var(--palette-background);
-      border: 1px solid var(--palette-border-10);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      min-height: 56px;
+      border-top: 1px solid var(--palette-border-10);
 
       &:hover {
-        border-color: var(--palette-border-20);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        background-color: var(--palette-container-background);
       }
     }
 
@@ -350,6 +311,12 @@
       @include typography(body-medium);
       color: var(--palette-text-on-main-10);
     }
+
+    &__head &__cell {
+      @include typography(label-small);
+      font-weight: 700;
+      color: var(--palette-text-on-main-30);
+    }
   }
 
   .dim {
@@ -358,49 +325,38 @@
 
   .price {
     font-weight: 700;
-    color: var(--palette-primary);
     font-variant-numeric: tabular-nums;
   }
 
   .rule-form {
     width: 100%;
-    @include flex(column);
-    gap: space(5);
+    @include stack(4);
 
-    &__hint {
-      margin: 0;
-      @include typography(body-small);
-      color: var(--palette-text-on-main-30);
-    }
     &__group {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
+      @include stack(1.5);
     }
+
     &__group-title {
       @include typography(body-medium);
-      font-weight: 700;
-      color: var(--palette-text-on-main-10);
+      color: var(--palette-text-on-main-20);
     }
+
     &__group-unit {
       @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+      color: var(--palette-text-on-main-40);
     }
+
     &__fields {
       width: 100%;
       display: grid;
       grid-template-columns: 1fr 1fr;
+      align-items: start;
       gap: space(3);
+
       &--single {
         grid-template-columns: 1fr;
       }
-    }
-    &__error {
-      @include typography(body-small);
-      color: var(--palette-error);
-      background-color: var(--palette-error-container, transparent);
-      padding: space(2) space(3);
-      border-radius: $radius-2x;
     }
   }
 
@@ -408,19 +364,23 @@
     .rules-cards__head {
       display: none;
     }
+
     .rules-cards__row {
-      grid-template-columns: 1fr 1fr;
-      gap: space(4) space(3);
+      grid-template-columns: 1fr;
+      gap: space(2);
+      padding: space(3) space(4);
     }
+
     .rules-cards__cell {
       justify-content: space-between;
+
       &[data-label]::before {
         content: attr(data-label);
         @include typography(body-small);
-        font-weight: 700;
-        color: var(--palette-text-on-main-30);
+        color: var(--palette-text-on-main-40);
       }
     }
+
     .rule-form__fields {
       grid-template-columns: 1fr;
     }

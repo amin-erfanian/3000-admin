@@ -206,14 +206,13 @@
 
 <style lang="scss" scoped>
   .public-id-form {
-    @include flex(column);
-    gap: space(5);
+    @include stack(4);
 
     &__row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: space(3);
       align-items: start;
+      gap: space(4);
 
       @media (max-width: 560px) {
         grid-template-columns: 1fr;
@@ -221,22 +220,18 @@
     }
 
     &__field {
-      @include flex(column);
-      gap: space(2);
+      min-width: 0;
+      @include stack(1.5);
     }
 
+    // Starts next to the input, below the line of its label
     &__checks {
-      @include flex(column);
-      gap: space(2);
       padding-top: space(6);
+      @include stack(2);
     }
 
     &__check {
-      @include flex($align: center);
-      gap: space(2);
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
-      cursor: pointer;
+      @include checkbox-label;
     }
 
     &__error {

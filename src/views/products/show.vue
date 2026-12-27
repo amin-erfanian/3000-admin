@@ -702,28 +702,18 @@
   const mediaItems = computed(() => [...imageMedia.value, ...videoMedia.value]);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .product-details {
-    width: 100%;
-    @include flex(column);
+    @include page;
     gap: space(4);
 
     &__header {
-      @include flex($align: center);
-      gap: space(2);
-      flex-wrap: wrap;
+      @include row(3);
     }
 
     &__back {
-      @include flex($align: center);
-      gap: space(1);
-      padding: space(2) space(3);
-      background: var(--palette-background);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      cursor: pointer;
-      color: var(--palette-text-on-main-20);
-      @include typography(label-medium);
+      @include button;
+      @include button-neutral;
     }
 
     &__back-icon {
@@ -734,108 +724,73 @@
     &__title {
       @include typography(title-medium);
       color: var(--palette-text-on-main-10);
-      margin: 0;
-    }
-
-&__review-badge {
-      @include typography(label-medium);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      color: #8a5a00;
-      background: #fff4d6;
-      border: 1px solid #f0d58a;
     }
 
     &__subtitle {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
     }
 
-    &__skeletons {
-      @include flex(column);
-      gap: space(3);
+    &__review-badge {
+      @include badge(warning);
+    }
+
+    &__skeletons,
+    &__grid {
+      width: 100%;
+      @include stack(4);
     }
 
     &__error {
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(6);
-      text-align: center;
+      @include empty-state;
       color: var(--palette-error);
     }
 
-    &__grid {
-      @include flex(column);
-      width: 100%;
-      gap: space(3);
-    }
-
     &__section {
-      width: 100%;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      padding: space(4);
-      background: var(--palette-background);
-      @include flex(column);
-      gap: space(3);
+      @include card;
     }
 
     &__section-title {
-      @include typography(label-medium);
-      font-weight: 900;
-      color: var(--palette-text-on-main-10);
-      margin: 0;
+      @include section-title;
     }
 
     &__fields {
-      @include flex(row);
-      width: 100%;
-      flex-wrap: wrap;
-      gap: space(4);
+      @include detail-grid(260px);
     }
 
     &__field {
-      width: calc(50% - 8px);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex($align: center);
-      gap: space(2);
-      background: rgba(var(--palette-background-rgb), 0.65);
-      transition: border-color 0.15s ease;
+      @include detail-field;
+      flex-direction: row;
+      align-items: center;
+      gap: space(3);
 
       &--rejected {
         border-color: var(--palette-error);
+        background-color: var(--palette-error-container);
       }
     }
 
     &__field-content {
       flex: 1;
       min-width: 0;
-      @include flex(column);
-      gap: space(1);
+      @include stack(1);
     }
 
     &__label-row {
-      @include flex($align: center, $justify: space-between);
+      @include flex($align: center);
       gap: space(2);
     }
 
     &__media-toggles {
-      @include flex($align: center);
-      gap: space(4);
+      @include row(4);
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__value {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      word-break: break-word;
+      @include detail-value;
 
       &--editable {
         @include flex($align: center);
@@ -844,72 +799,26 @@
     }
 
     &__badges {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
+      @include row(1);
     }
 
     &__badge {
-      padding: space(0.5) space(2);
-      border-radius: $radius-1x;
-      background-color: rgba(var(--palette-primary-rgb), 0.12);
-      color: var(--palette-primary);
-      @include typography(label-small);
+      @include badge(primary);
+      white-space: normal;
     }
 
     &__edit {
-      @include flex($align: center, $justify: center);
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      background: none;
-      color: var(--palette-primary);
-      cursor: pointer;
+      @include inline-button;
     }
 
     &__description {
       @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      margin: 0;
       line-height: 1.8;
-    }
-
-    &__reasons {
-      width: 100%;
-      @include flex(column, $align: stretch);
-      gap: space(2);
-
-      @include media-query(medium) {
-        @include flex(row, $wrap: wrap, $align: stretch);
-      }
-    }
-
-    &__reason {
-      @include flex(column);
-      gap: space(1);
-
-      @include media-query(medium) {
-        flex: 1 1 calc(50% - #{space(1)});
-        min-width: 0;
-      }
-
-      padding: space(2);
-      border-inline-start: 3px solid var(--palette-error);
-      border-radius: $radius-1x;
-      background: rgba(var(--palette-error-rgb), 0.06);
-    }
-
-    &__reason-label {
-      @include typography(label-medium);
-      color: var(--palette-error);
-    }
-
-    &__rejection {
-      border-color: var(--palette-error);
+      color: var(--palette-text-on-main-20);
     }
 
     &__rejection-empty {
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-40);
     }
 
@@ -940,9 +849,9 @@
     }
 
     &__delete-button {
+      @include button-outlined(error);
       min-width: 120px;
       margin-inline-start: auto;
-      background-color: var(--palette-error);
     }
 
     &__reject-button {
@@ -950,13 +859,8 @@
       background-color: var(--palette-error);
     }
 
-    &__approval {
-      border-color: var(--palette-success);
-      transition: opacity 0.15s ease;
-
-      &--disabled {
-        opacity: 0.6;
-      }
+    &__approval--disabled {
+      opacity: 0.6;
     }
 
     &__approve-button {

@@ -71,7 +71,8 @@
 
     /* three bounce spinner */
     &--three-bounce {
-      height: 18px;
+      @include flex($align: center);
+      gap: space(1);
     }
 
     &--three-bounce &__dot {

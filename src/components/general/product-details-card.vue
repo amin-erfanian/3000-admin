@@ -281,47 +281,32 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .product-details-card {
-    width: 100%;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
 
     &__header {
-      @include flex($justify: space-between, $align: center);
-      gap: space(2);
+      @include row(2);
     }
 
     &__title {
-      @include typography(title-medium);
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
-    }
-
-&__review-badge {
-      @include typography(label-medium);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-      color: #8a5a00;
-      background: #fff4d6;
-      border: 1px solid #f0d58a;
     }
 
     &__meta-id {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
-      word-break: break-all;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
+      word-break: break-word;
+    }
+
+    &__review-badge {
+      @include badge(warning);
     }
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__media {
@@ -329,39 +314,25 @@
       flex: 0 0 auto;
     }
 
-    &__media-title {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-20);
-      margin-bottom: space(2);
+    &__details {
+      width: 100%;
+      min-width: 0;
     }
 
     &__fields {
-      width: 100%;
-      @include flex(column);
-      gap: space(2);
-      flex: 1;
+      @include detail-grid(240px);
     }
 
     &__field {
-      width: 100%;
-      flex: none;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex(column);
-      gap: space(1);
-      background: rgba(var(--palette-background-rgb), 0.65);
+      @include detail-field;
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__value {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      word-break: break-word;
+      @include detail-value;
 
       &--editable {
         @include flex($align: center);
@@ -370,28 +341,14 @@
     }
 
     &__edit {
-      @include flex($align: center, $justify: center);
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: none;
-      background: none;
-      color: var(--palette-primary);
-      cursor: pointer;
+      @include inline-button;
     }
 
     &__actions {
       width: 100%;
-      @include flex($align: center, $justify: flex-end);
-      gap: space(2);
-      padding-top: space(3);
+      padding-top: space(4);
       border-top: 1px solid var(--palette-border-10);
-    }
-
-    &__details {
-      width: 100%;
-      @include flex(column);
-      gap: space(2);
+      @include row(2, flex-end);
     }
 
     &__action {
@@ -403,36 +360,24 @@
 
       // pushed to the start (right side in RTL), away from the other actions
       &--delete {
-        background-color: var(--palette-error);
+        @include button-outlined(error);
         margin-inline-end: auto;
       }
     }
-  }
 
-  @include media-query(medium) {
-    .product-details-card {
+    @include media-query(medium) {
       &__content {
-        @include flex(row);
+        flex-direction: row;
         align-items: flex-start;
       }
 
       &__media {
-        width: 280px;
-        flex: 0 0 280px;
+        flex: 0 0 240px;
+        width: 240px;
       }
 
       &__details {
         flex: 1;
-        min-width: 0;
-      }
-
-      &__fields {
-        @include flex(row, $wrap: wrap, $align: flex-start);
-        gap: space(2);
-      }
-
-      &__field {
-        width: calc(50% - #{space(1)});
       }
     }
   }

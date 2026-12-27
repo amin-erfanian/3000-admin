@@ -162,21 +162,16 @@
 
 <style lang="scss" scoped>
   .item-form {
-    @include flex(column);
-    gap: space(4);
+    @include stack(4);
 
     &__note {
       margin-top: calc(-1 * #{space(2)});
       @include typography(body-small);
-      color: #92400e;
+      color: var(--palette-warning);
     }
 
     &__active {
-      @include flex($align: center);
-      gap: space(2);
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-10);
-      cursor: pointer;
+      @include checkbox-label;
     }
 
     &__footer {

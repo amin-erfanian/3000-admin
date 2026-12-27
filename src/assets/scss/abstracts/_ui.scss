@@ -1,0 +1,467 @@
+// Shared building blocks of the panel. Every page and component takes its sizes,
+// spacing and control styles from here, so a change here applies everywhere.
+@use './functions' as *;
+@use './mixin' as *;
+@use './shape' as *;
+
+// Height of every button, input, select, toggle, pager and icon button
+$control-height: 40px;
+$control-padding: space(3);
+$control-radius: 6px;
+// Small icon affordances inside text (inline edit, chip remove, move arrows)
+$inline-control-size: 24px;
+
+$card-radius: $radius-2x;
+$card-padding: space(5);
+$page-padding: space(6);
+
+// ---------------------------------------------------------------- layout
+
+@mixin stack($gap: 4) {
+  @include flex(column, $align: stretch);
+  gap: space($gap);
+}
+
+@mixin row($gap: 2, $justify: flex-start) {
+  @include flex($align: center, $justify: $justify, $wrap: wrap);
+  gap: space($gap);
+}
+
+@mixin page {
+  width: 100%;
+  @include stack(6);
+}
+
+// Used on `.heading`: headline | description
+@mixin page-heading {
+  width: 100%;
+  min-height: space(8);
+  @include row(3);
+
+  &__headline {
+    @include typography(title-medium);
+    font-size: 1.25rem;
+    color: var(--palette-text-on-main-10);
+  }
+
+  &__border {
+    width: 1px;
+    height: space(5);
+    background-color: var(--palette-border-20);
+  }
+
+  &__text {
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-40);
+  }
+}
+
+@mixin toolbar {
+  width: 100%;
+  @include row(3);
+}
+
+@mixin pagination-row {
+  width: 100%;
+  @include flex($align: center, $justify: center);
+}
+
+// -------------------------------------------------------------- surfaces
+
+@mixin card($gap: 4) {
+  width: 100%;
+  padding: $card-padding;
+  border: 1px solid var(--palette-border-10);
+  border-radius: $card-radius;
+  background-color: var(--palette-surface);
+  @include stack($gap);
+}
+
+@mixin empty-state {
+  width: 100%;
+  padding: space(10) space(6);
+  border: 1px dashed var(--palette-border-20);
+  border-radius: $card-radius;
+  background-color: var(--palette-surface);
+  text-align: center;
+  @include typography(body-medium);
+  color: var(--palette-text-on-main-40);
+}
+
+@mixin notice($tone: error) {
+  padding: space(3) space(4);
+  border-radius: $control-radius;
+  background-color: var(--palette-#{$tone}-container);
+  color: var(--palette-#{$tone});
+  @include typography(body-medium);
+}
+
+@mixin section-title {
+  margin: 0;
+  @include typography(title-small);
+  color: var(--palette-text-on-main-10);
+}
+
+// Grid of label/value boxes
+@mixin detail-grid($min: 220px) {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(#{$min}, 100%), 1fr));
+  gap: space(3);
+}
+
+@mixin detail-field {
+  min-width: 0;
+  padding: space(2) space(3);
+  border: 1px solid var(--palette-border-10);
+  border-radius: $control-radius;
+  background-color: var(--palette-container-background);
+  @include stack(1);
+}
+
+@mixin detail-label {
+  @include typography(label-small);
+  color: var(--palette-text-on-main-40);
+}
+
+@mixin detail-value {
+  @include typography(body-medium);
+  color: var(--palette-text-on-main-10);
+  // Values marked dir="ltr" still line up under their label
+  text-align: right;
+  word-break: break-word;
+}
+
+// -------------------------------------------------------------- controls
+
+@mixin control {
+  height: $control-height;
+  border: 1px solid transparent;
+  border-radius: $control-radius;
+  @include typography(body-medium);
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+// Text inputs, selects and boxes that wrap an input
+@mixin field {
+  @include control;
+  width: 100%;
+  min-width: 0;
+  padding: 0 $control-padding;
+  border-color: var(--palette-border-20);
+  background-color: var(--palette-surface);
+  color: var(--palette-text-on-main-10);
+
+  &::placeholder {
+    color: var(--palette-disabled);
+  }
+
+  &:hover {
+    border-color: var(--palette-disabled);
+  }
+
+  &:focus,
+  &:focus-within {
+    border-color: var(--palette-primary);
+  }
+}
+
+// Native <select>, with the same arrow position as BaseSelect
+@mixin native-select {
+  @include field;
+  appearance: none;
+  padding-left: space(9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left $control-padding center;
+  background-size: 16px;
+  cursor: pointer;
+}
+
+@mixin button {
+  @include control;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+  padding: 0 space(4);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@mixin button-filled($tone: primary) {
+  color: #ffffff;
+  border-color: transparent;
+  background-color: var(--palette-#{$tone});
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+
+  &:disabled {
+    background-color: var(--palette-disabled);
+  }
+}
+
+@mixin button-outlined($tone: primary) {
+  color: var(--palette-#{$tone});
+  border-color: var(--palette-#{$tone});
+  background-color: var(--palette-surface);
+
+  &:hover:not(:disabled) {
+    background-color: var(--palette-#{$tone}-container);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@mixin button-neutral {
+  color: var(--palette-text-on-main-20);
+  border-color: var(--palette-border-20);
+  background-color: var(--palette-surface);
+
+  &:hover:not(:disabled) {
+    background-color: var(--palette-surface-variant);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+// Borderless button for secondary actions
+@mixin button-text($tone: primary) {
+  color: var(--palette-#{$tone});
+  background-color: transparent;
+
+  &:hover:not(:disabled) {
+    background-color: var(--palette-#{$tone}-container);
+  }
+}
+
+// Filter buttons that are on or off (`--active`)
+@mixin toggle-button {
+  @include button;
+  @include button-neutral;
+  padding: 0 $control-padding;
+
+  &--active,
+  &--active:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: var(--palette-primary);
+    background-color: var(--palette-primary);
+  }
+}
+
+@mixin icon-button {
+  @include button;
+  width: $control-height;
+  padding: 0;
+  background-color: transparent;
+  color: var(--palette-text-on-main-40);
+  font-size: 18px;
+
+  &:hover:not(:disabled) {
+    background-color: var(--palette-surface-variant);
+    color: var(--palette-primary);
+  }
+
+  &--danger:hover:not(:disabled) {
+    background-color: var(--palette-error-container);
+    color: var(--palette-error);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@mixin inline-button($tone: primary) {
+  flex-shrink: 0;
+  @include flex($align: center, $justify: center);
+  width: $inline-control-size;
+  height: $inline-control-size;
+  padding: 0;
+  border: none;
+  border-radius: $radius-1x;
+  background-color: transparent;
+  color: var(--palette-#{$tone});
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: var(--palette-#{$tone}-container);
+  }
+}
+
+@mixin checkbox-label {
+  @include flex($align: center);
+  gap: space(2);
+  @include typography(body-medium);
+  color: var(--palette-text-on-main-20);
+  cursor: pointer;
+}
+
+// ---------------------------------------------------------------- badges
+
+@mixin badge-tone($tone) {
+  @if $tone == neutral {
+    color: var(--palette-text-on-main-30);
+    background-color: var(--palette-surface-variant);
+  } @else {
+    color: var(--palette-#{$tone});
+    background-color: var(--palette-#{$tone}-container);
+  }
+}
+
+@mixin badge($tone: neutral) {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: space(1);
+  min-height: 24px;
+  padding: 0 space(2);
+  border: 1px solid transparent;
+  border-radius: $radius-1x;
+  @include typography(label-small);
+  white-space: nowrap;
+  @include badge-tone($tone);
+}
+
+// The `tone` names used by the status constants
+@mixin badge-tones {
+  &--warning {
+    @include badge-tone(warning);
+  }
+  &--info {
+    @include badge-tone(primary);
+  }
+  &--success {
+    @include badge-tone(success);
+  }
+  &--danger {
+    @include badge-tone(error);
+  }
+  &--neutral {
+    @include badge-tone(neutral);
+  }
+  &--outline {
+    color: var(--palette-warning);
+    border-color: var(--palette-warning);
+    background-color: transparent;
+  }
+}
+
+@mixin count-pill {
+  min-width: 24px;
+  padding: 0 space(1.5);
+  border-radius: $radius-1x;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  @include typography(label-small);
+  text-align: center;
+}
+
+// ---------------------------------------------------------------- tables
+
+@mixin table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--palette-border-10);
+  border-radius: $card-radius;
+  background-color: var(--palette-surface);
+}
+
+@mixin table {
+  width: 100%;
+  border-collapse: collapse;
+  @include typography(body-medium);
+
+  th,
+  td {
+    height: 56px;
+    padding: space(2) space(4);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--palette-border-10);
+  }
+
+  th {
+    height: 44px;
+    @include typography(label-small);
+    font-weight: 700;
+    color: var(--palette-text-on-main-30);
+    background-color: var(--palette-container-background);
+  }
+
+  td {
+    color: var(--palette-text-on-main-10);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover td {
+    background-color: var(--palette-container-background);
+  }
+}
+
+// ---------------------------------------------------------------- modals
+
+@mixin modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  @include flex($align: center, $justify: center);
+  padding: space(4);
+  background-color: var(--palette-backdrop);
+}
+
+@mixin modal-box($width) {
+  width: 100%;
+  max-width: $width;
+  max-height: 90vh;
+  @include flex(column, $align: stretch);
+  overflow: hidden;
+  border-radius: $card-radius;
+  background-color: var(--palette-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+@mixin modal-header {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 64px;
+  padding: space(3) space(6);
+  border-bottom: 1px solid var(--palette-border-10);
+  @include flex($justify: space-between, $align: center);
+  gap: space(4);
+}
+
+@mixin modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: space(6);
+  overflow-y: auto;
+  @include typography(body-medium);
+}
+
+@mixin modal-footer {
+  flex-shrink: 0;
+  width: 100%;
+  padding: space(3) space(6);
+  border-top: 1px solid var(--palette-border-10);
+  @include flex($justify: flex-end, $align: center);
+  gap: space(2);
+}

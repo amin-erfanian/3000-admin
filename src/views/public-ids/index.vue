@@ -295,36 +295,14 @@
 
 <style lang="scss" scoped>
   .public-ids {
-    width: 100%;
-    @include flex(column);
-    gap: space(6);
+    @include page;
 
     .heading {
-      @include flex($align: center);
-      gap: space(2);
-
-      &__headline {
-        @include typography(label-medium);
-        font-weight: 900;
-        color: var(--palette-text-on-main-10);
-      }
-
-      &__border {
-        width: 2px;
-        height: 20px;
-        background-color: var(--palette-text-on-main-10);
-        border-radius: 4px;
-      }
-
-      &__text {
-        @include typography(body-small);
-        color: var(--palette-text-on-main-30);
-      }
+      @include page-heading;
     }
 
     &__toolbar {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(3);
+      @include toolbar;
     }
 
     &__search {
@@ -336,150 +314,82 @@
       gap: space(1);
     }
 
-    // matches the `small` outlined BaseTextInput
     &__toggle {
-      box-sizing: border-box;
-      min-height: 40px;
-      padding: space(1) space(3);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-2x;
-      background-color: transparent;
-      color: var(--palette-text-on-main-20);
-      @include typography(body-medium);
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      &--active {
-        background-color: var(--palette-primary);
-        border-color: var(--palette-primary);
-        color: #fafafa;
-      }
+      @include toggle-button;
     }
 
     &__table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
+      @include table-wrapper;
     }
 
     &__table {
-      width: 100%;
-      border-collapse: collapse;
-      @include typography(body-small);
-
-      th,
-      td {
-        padding: space(2) space(3);
-        text-align: start;
-        border-bottom: 1px solid var(--palette-border-10);
-        white-space: nowrap;
-      }
-
-      th {
-        background: var(--palette-surface-variant, #f9fafb);
-        color: var(--palette-text-on-main-30);
-        font-weight: 600;
-      }
-
-      tbody tr:last-child td {
-        border-bottom: none;
-      }
+      @include table;
     }
 
-    &__cell-empty {
-      padding: space(6) !important;
-      text-align: center !important;
+    // Under the table's own cell rules, so these win without !important
+    &__table &__cell-empty {
+      padding: space(10) space(6);
+      text-align: center;
       color: var(--palette-text-on-main-40);
     }
 
-    &__row--off td {
+    &__table &__row--off td,
+    &__table &__muted {
       color: var(--palette-text-on-main-40);
     }
 
     &__mono {
       font-family: monospace;
-      font-size: 13px;
       direction: ltr;
       unicode-bidi: isolate;
     }
 
-    &__description {
-      max-width: 320px;
-      white-space: normal !important;
+    // The column is right-to-left like its header, only the digits are isolated
+    &__table &__mono {
+      text-align: right;
     }
 
-    &__muted {
-      @include typography(body-small);
-      color: var(--palette-text-on-main-30);
+    &__table &__description {
+      min-width: 200px;
+      max-width: 320px;
+      white-space: normal;
     }
 
     &__tax {
-      padding: 2px space(2);
-      border-radius: 10px;
-      background: #fff7ed;
-      color: #9a3412;
+      @include badge(warning);
 
       &--exempt {
-        background: #eff6ff;
-        color: #1e40af;
+        @include badge-tone(neutral);
       }
     }
 
-    &__categories {
-      white-space: normal !important;
+    &__table &__categories {
+      white-space: normal;
     }
 
     &__chip {
-      display: inline-block;
-      margin: 1px;
-      padding: 2px space(2);
-      border-radius: 10px;
-      background: rgba(var(--palette-primary-rgb), 0.12);
-      color: var(--palette-primary);
+      @include badge(primary);
+      margin: 2px;
     }
 
     &__status {
-      padding: 2px space(2);
-      border-radius: 10px;
-      background: #dcfce7;
-      color: #166534;
+      @include badge(success);
 
       &--off {
-        background: #f3f4f6;
-        color: #6b7280;
+        @include badge-tone(neutral);
       }
     }
 
-    &__actions {
-      @include flex($align: center);
-      gap: space(1);
+    &__table &__actions {
+      width: 1px;
     }
 
     &__icon-button {
-      @include flex($align: center, $justify: center);
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: $radius-2x;
-      background: transparent;
-      color: var(--palette-text-on-main-30);
-      font-size: 16px;
-      cursor: pointer;
-
-      &:hover {
-        background: var(--palette-surface-variant, #f3f4f6);
-        color: var(--palette-primary);
-      }
-
-      &--danger:hover {
-        color: var(--palette-error);
-      }
+      @include icon-button;
     }
 
     &__pagination {
-      @include flex($align: center, $justify: center);
+      @include pagination-row;
     }
   }
 </style>

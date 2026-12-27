@@ -124,65 +124,37 @@
 
 <style lang="scss" scoped>
   .final-category-picker {
-    @include flex(column);
-    gap: space(2);
+    width: 100%;
+    @include stack(2);
 
     &__chips {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
+      @include row(2);
     }
 
     &__chip {
-      @include flex($align: center);
-      gap: space(1);
-      padding: 2px space(2);
-      border-radius: 999px;
-      background: rgba(var(--palette-primary-rgb), 0.12);
-      color: var(--palette-primary);
-      @include typography(label-small);
+      @include badge(primary);
+      padding-inline-end: 0;
     }
 
     &__chip-remove {
-      padding: 0;
-      border: none;
-      background: none;
-      color: inherit;
-      cursor: pointer;
-      font-size: 16px;
-      line-height: 1;
+      @include inline-button;
     }
 
     &__search {
-      width: 100%;
-      min-height: 36px;
-      padding: 0 space(2);
-      border: 1px solid var(--palette-border-20);
-      border-radius: $radius-1x;
-      background: transparent;
-      @include typography(body-small);
-
-      &:focus {
-        outline: none;
-        border-color: var(--palette-primary);
-      }
+      @include field;
     }
 
     &__list {
       max-height: 220px;
+      padding: space(3);
       overflow-y: auto;
-      padding: space(2);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      @include flex(column);
-      gap: space(1);
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      @include stack(2);
     }
 
     &__option {
-      @include flex($align: center);
-      gap: space(2);
-      @include typography(body-small);
-      color: var(--palette-text-on-main-20);
-      cursor: pointer;
+      @include checkbox-label;
     }
 
     &__hint {

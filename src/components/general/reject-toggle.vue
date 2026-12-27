@@ -24,30 +24,22 @@
   const emit = defineEmits(['toggle']);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .reject-toggle {
-    flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    border: 1.5px solid var(--palette-error);
-    border-radius: 50%;
-    background-color: transparent;
-    color: var(--palette-error);
-    cursor: pointer;
-    transition: all 0.15s ease;
-    @include flex($align: center, $justify: center);
+    @include inline-button(error);
+    border: 1px solid var(--palette-error);
 
     svg {
       width: 100%;
       height: 100%;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2.2;
+      stroke-width: 2;
       stroke-linecap: round;
     }
 
-    &--active {
+    &--active,
+    &--active:hover:not(:disabled) {
       background-color: var(--palette-error);
       color: #ffffff;
     }

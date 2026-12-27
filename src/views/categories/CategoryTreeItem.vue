@@ -109,135 +109,116 @@
 
 <style lang="scss" scoped>
   .tree-item {
-    margin-bottom: 4px;
+    width: 100%;
   }
 
   .tree-item-content {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
+    min-height: 48px;
+    padding: space(1) space(3);
+    border: 1px solid var(--palette-border-10);
+    border-radius: $control-radius;
+    background-color: var(--palette-surface);
+    @include flex($align: center);
+    gap: space(3);
+
+    &:hover {
+      background-color: var(--palette-container-background);
+    }
   }
 
   .expand-btn {
-    cursor: pointer;
-    @include flex($align: center, $justify: center);
-    color: #6b7280;
-    width: 20px;
-    height: 20px;
-    transition: transform ease-in-out 100ms;
-  }
+    @include inline-button;
+    color: var(--palette-text-on-main-40);
+    transition: transform 0.1s ease-in-out;
 
-  .expand-btn.expanded {
-    transform: rotate(-90deg);
+    &.expanded {
+      transform: rotate(-90deg);
+    }
   }
 
   .expand-placeholder {
-    width: 20px;
-    height: 20px;
+    flex-shrink: 0;
+    width: $inline-control-size;
+    height: $inline-control-size;
   }
 
   .category-info {
     flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    min-width: 0;
+    @include row(3);
+    row-gap: space(1);
   }
 
   .category-title {
-    font-weight: 500;
-    color: #111827;
+    @include typography(body-medium);
+    font-weight: 700;
+    color: var(--palette-text-on-main-10);
   }
 
   .category-subtitle {
-    color: #6b7280;
-    font-size: 14px;
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-40);
   }
 
   .category-slug {
+    @include badge;
     font-family: monospace;
-    font-size: 13px;
-    color: #6b7280;
-    background: #e5e7eb;
-    padding: 2px 8px;
-    border-radius: 4px;
   }
 
   .badge-type {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 500;
+    @include badge;
 
     &--parent {
-      background: #e0e7ff;
-      color: #3730a3;
+      @include badge-tone(primary);
     }
 
     &--final {
-      background: #dcfce7;
-      color: #166534;
+      @include badge-tone(success);
     }
 
     &--display {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    &--collection {
-      background: #f3e8ff;
-      color: #6b21a8;
+      @include badge-tone(warning);
     }
   }
 
   .badge-inactive {
-    font-size: 12px;
-    padding: 2px 8px;
-    background: #fee2e2;
-    color: #991b1b;
-    border-radius: 4px;
-    font-weight: 500;
+    @include badge(error);
   }
 
   .actions {
+    flex-shrink: 0;
     @include flex($align: center);
-    gap: space(3);
   }
 
   .action-btn {
     @include flex($align: center, $justify: center);
   }
 
+  // The icon itself is the click target: a full-size control with an 18px glyph
   .btn-icon {
+    width: $control-height;
+    height: $control-height;
+    padding: 11px;
+    border-radius: $control-radius;
+    color: var(--palette-text-on-main-40);
     cursor: pointer;
-    width: 18px;
-    height: 18px;
 
-    &.add {
-      color: var(--palette-text-on-main-40);
-    }
-
-    &.attributes {
+    &:hover {
       color: var(--palette-primary);
+      background-color: var(--palette-surface-variant);
     }
 
-    &.edit {
-      color: var(--palette-primary);
-    }
-
-    &.delete {
+    &.delete:hover {
       color: var(--palette-error);
+      background-color: var(--palette-error-container);
     }
   }
 
   .tree-children {
-    margin-top: 4px;
-    margin-right: 32px;
-    padding-right: 16px;
-    border-right: 2px solid #e5e7eb;
+    margin-top: space(2);
+    margin-inline-start: space(6);
+    padding-inline-start: space(4);
+    border-inline-start: 1px solid var(--palette-border-20);
+    @include stack(2);
   }
 </style>

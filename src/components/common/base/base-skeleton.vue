@@ -32,34 +32,16 @@
   };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .skeleton {
-    background-color: var(--palette-skeleton-container);
     display: inline-block; /* Allows width to respect content flow */
-    position: relative;
-    overflow: hidden;
+    background-color: var(--palette-skeleton-container);
+    animation: pulse 1.5s ease-in-out infinite;
   }
 
-  /* Optional: Shimmer Animation */
-  .skeleton::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--palette-container-background),
-      transparent
-    );
-    animation: shimmer 1.5s infinite;
-  }
-
-  @keyframes shimmer {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
     }
   }
 </style>

@@ -269,8 +269,8 @@
       width: 100%;
       height: 260px;
       border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      background: rgba(var(--palette-background-rgb), 0.5);
+      border-radius: $control-radius;
+      background: var(--palette-container-background);
       overflow: hidden;
       cursor: pointer;
       padding: 0;
@@ -307,16 +307,12 @@
       position: absolute;
       top: 0;
       inset-inline: 0;
-      padding: 6px 0;
+      padding: 0;
       text-align: center;
       color: #fff;
       font-weight: 700;
       letter-spacing: 6px;
-      background: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.45),
-        rgba(0, 0, 0, 0)
-      );
+      background: rgba(0, 0, 0, 0.45);
       pointer-events: none;
       opacity: 0.9;
     }
@@ -359,12 +355,12 @@
       overflow-x: auto;
       padding-bottom: 2px;
       @include flex($align: center, $justify: flex-start);
-      gap: space(1);
+      gap: space(2);
     }
 
     &__thumbs--compact {
       @include flex($align: center, $justify: flex-start);
-      gap: space(1);
+      gap: space(2);
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
@@ -469,7 +465,7 @@
       }
 
       .product-media-slider__main {
-        height: 280px;
+        height: 240px;
       }
 
       .product-media-slider__thumb {

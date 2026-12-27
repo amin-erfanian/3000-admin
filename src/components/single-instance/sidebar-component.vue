@@ -121,35 +121,36 @@
   .sidebar {
     position: relative;
     width: 240px;
-    background-color: white;
-    border-left: 1px solid var(--palette-outline-variant);
-    transition: width 0.3s ease;
-    @include flex($dir: column);
+    background-color: var(--palette-surface);
+    border-left: 1px solid var(--palette-border-10);
+    transition: width 0.2s ease;
+    @include flex($dir: column, $align: stretch);
 
     &--collapsed {
       width: 64px;
 
-      .sidebar__label {
-        display: none;
+      .sidebar__item {
+        justify-content: center;
+        padding: 0;
       }
     }
 
     &__toggle {
       position: absolute;
-      top: 16px;
+      top: space(3);
       left: -12px;
-      width: 24px;
-      height: 24px;
-      background-color: white;
-      border: 1px solid var(--palette-outline-variant);
-      border-radius: 50%;
+      z-index: 10;
+      width: $inline-control-size;
+      height: $inline-control-size;
+      border: 1px solid var(--palette-border-20);
+      border-radius: $circle;
+      background-color: var(--palette-surface);
+      color: var(--palette-text-on-main-30);
       @include flex($align: center, $justify: center);
       cursor: pointer;
-      z-index: 10;
-      transition: all 0.2s ease;
 
       &:hover {
-        transform: scale(1.1);
+        background-color: var(--palette-surface-variant);
       }
 
       .toggle-icon {
@@ -164,40 +165,48 @@
     }
 
     &__nav {
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      @include flex($dir: column);
-      gap: space(1);
-      padding: space(8) space(2);
+      padding: space(10) space(3) space(4);
+      overflow-x: hidden;
+      overflow-y: auto;
+      @include stack(1);
     }
 
     &__item {
+      flex-shrink: 0;
+      height: $control-height;
+      padding: 0 $control-padding;
+      border-radius: $control-radius;
       @include flex($align: center);
       gap: space(3);
-      padding: space(3) space(4);
-      border-radius: 8px;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
       cursor: pointer;
-      transition: background-color 0.2s ease;
-      color: var(--palette-text-primary);
+      transition: background-color 0.15s ease;
 
       &:hover {
         background-color: var(--palette-surface-variant);
       }
 
-      &--active {
+      &--active,
+      &--active:hover {
         background-color: var(--palette-primary-container);
         color: var(--palette-primary);
-        font-weight: 600;
+        font-weight: 700;
       }
     }
 
     &__icon {
+      flex-shrink: 0;
       width: 20px;
       height: 20px;
-      flex-shrink: 0;
     }
 
     &__label {
-      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
   }

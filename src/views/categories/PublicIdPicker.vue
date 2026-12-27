@@ -136,27 +136,22 @@
 
 <style lang="scss" scoped>
   .public-id-picker {
-    @include flex(column);
-    gap: space(2);
-
-    &__chips {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(1);
-    }
+    width: 100%;
+    @include stack(2);
 
     &__selected {
       max-height: 240px;
       overflow-y: auto;
-      border: 1px solid rgba(var(--palette-primary-rgb), 0.25);
-      border-radius: $radius-1x;
-      background: rgba(var(--palette-primary-rgb), 0.04);
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
     }
 
     &__row {
+      min-height: $control-height;
+      padding: space(1) space(3);
       @include flex($align: center);
       gap: space(2);
-      padding: space(1.5) space(2);
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-10);
 
       &:not(:last-child) {
@@ -169,76 +164,50 @@
     }
 
     &__type {
-      padding: 0 space(1);
-      border-radius: 6px;
-      background: var(--palette-surface-variant, #f3f4f6);
-      color: var(--palette-text-on-main-30);
-      font-size: 11px;
-      white-space: nowrap;
+      @include badge;
     }
 
     &__remove {
-      flex-shrink: 0;
-      padding: 0 space(1);
-      border: none;
-      background: none;
-      color: var(--palette-text-on-main-30);
-      cursor: pointer;
-      font-size: 16px;
-      line-height: 1;
-
-      &:hover {
-        color: var(--palette-error);
-      }
+      @include inline-button(error);
     }
 
     &__search {
-      @include flex(column);
-      gap: space(1);
+      @include stack(1);
 
       input {
-        width: 100%;
-        min-height: 36px;
-        padding: 0 space(2);
-        border: 1px solid var(--palette-border-20);
-        border-radius: $radius-1x;
-        background: transparent;
-        @include typography(body-small);
-
-        &:focus {
-          outline: none;
-          border-color: var(--palette-primary);
-        }
+        @include field;
       }
     }
 
     &__results {
       max-height: 220px;
-      overflow-y: auto;
       padding: space(1);
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      @include flex(column);
+      overflow-y: auto;
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      @include flex(column, $align: stretch);
     }
 
     &__result {
-      @include flex($align: center);
-      gap: space(2);
-      padding: space(2);
+      flex-shrink: 0;
+      min-height: $control-height;
+      padding: space(1) space(2);
       border: none;
       border-radius: $radius-1x;
-      background: transparent;
+      background-color: transparent;
+      @include flex($align: center);
+      gap: space(2);
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
       text-align: start;
       cursor: pointer;
-      @include typography(body-small);
-      color: var(--palette-text-on-main-20);
 
       &:hover:not(:disabled) {
-        background: rgba(var(--palette-primary-rgb), 0.08);
+        background-color: var(--palette-surface-variant);
       }
 
       &:disabled {
-        opacity: 0.45;
+        opacity: 0.5;
         cursor: default;
       }
     }

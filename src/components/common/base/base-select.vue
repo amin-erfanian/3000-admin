@@ -228,69 +228,71 @@
   .custom-select {
     position: relative;
     width: 100%;
-    height: fit-content;
-    outline: none;
+    min-width: 0;
 
     &__selected {
+      @include field;
       @include flex($align: center, $justify: space-between);
-      gap: space();
-      position: relative;
-      background-color: transparent;
-      border-radius: $radius-2x;
-      border: 2px solid var(--palette-border-10);
-      color: var(--palette-text-on-main-10);
-      padding: space() space(2);
+      gap: space(2);
       cursor: pointer;
       user-select: none;
+
+      p {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &--open,
+      &--open:hover {
+        border-color: var(--palette-primary);
+      }
     }
 
     &__arrow-icon {
-      transform: rotate(90deg);
-      transition: transform 0.3s ease;
-      color: var(--palette-text-on-main-10);
+      flex-shrink: 0;
       width: 16px;
       height: 16px;
-    }
+      color: var(--palette-text-on-main-40);
+      transform: rotate(90deg);
+      transition: transform 0.2s ease;
 
-    &__arrow-icon--open {
-      transform: rotate(-90deg);
+      &--open {
+        transform: rotate(-90deg);
+      }
     }
 
     &__options {
       position: fixed;
-      box-sizing: border-box;
-      color: var(--palette-text-on-main-30);
-      background-color: var(--palette-background);
-      border-radius: 0px 0px $radius-2x $radius-2x;
-      border: 1px solid var(--palette-border-10);
       max-height: 240px;
-      overflow-y: auto;
+      padding: space(1);
       overflow-x: hidden;
+      overflow-y: auto;
+      border: 1px solid var(--palette-border-20);
+      border-radius: $control-radius;
+      background-color: var(--palette-surface);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
       white-space: nowrap;
-      box-shadow: 0px 4px 14px var(--palette-background-shadow);
-      opacity: 1;
-      transform: translateY(0);
-      transition: none;
-
-      &--open {
-        opacity: 1;
-      }
     }
 
     &__option {
-      background-color: transparent;
-      padding: space(3) space(4);
+      padding: space(2) space(3);
+      border-radius: $radius-1x;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-20);
       cursor: pointer;
       user-select: none;
-      word-break: break-word;
 
-      &:not(:last-child) {
-        border-bottom: 1px solid var(--palette-border-10);
+      &:hover {
+        background-color: var(--palette-surface-variant);
       }
 
-      &--selected {
-        color: #fafafa;
-        background-color: var(--palette-primary);
+      &--selected,
+      &--selected:hover {
+        color: var(--palette-primary);
+        font-weight: 700;
+        background-color: var(--palette-primary-container);
       }
     }
   }

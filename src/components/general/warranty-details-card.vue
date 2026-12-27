@@ -129,63 +129,56 @@
     value ? new Date(value).toLocaleDateString('fa-IR') : '—';
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .warranty-details-card {
-    width: 100%;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
 
     &__header {
       @include flex($justify: space-between, $align: center);
-      gap: space(2);
+      gap: space(3);
     }
 
     &__headline {
-      @include flex($align: center, $wrap: wrap);
-      gap: space(2);
+      min-width: 0;
+      @include row(2);
     }
 
     &__header-end {
+      flex-shrink: 0;
       @include flex($align: center);
-      gap: space(2);
+      gap: space(3);
     }
 
     &__title {
-      @include typography(title-medium);
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__meta {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
-      word-break: break-all;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
+      word-break: break-word;
     }
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__media {
       @include flex($wrap: wrap);
-      gap: space(2);
+      gap: space(3);
     }
 
     &__image {
       width: 160px;
-      height: 110px;
+      height: 112px;
       border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      background: rgba(var(--palette-background-rgb), 0.5);
+      border-radius: $control-radius;
+      background-color: var(--palette-container-background);
       overflow: hidden;
-      color: var(--palette-text-on-main-40);
       @include typography(body-small);
+      color: var(--palette-text-on-main-40);
       @include flex($justify: center, $align: center);
 
       img {
@@ -197,62 +190,51 @@
 
     &__details {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
+      min-width: 0;
+      @include stack(4);
     }
 
     &__fields {
-      width: 100%;
-      @include flex(column);
-      gap: space(2);
+      @include detail-grid;
     }
 
     &__field {
-      width: 100%;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex(column);
-      gap: space(1);
-      background: rgba(var(--palette-background-rgb), 0.65);
+      @include detail-field;
+
+      &--full {
+        grid-column: 1 / -1;
+      }
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__value {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      word-break: break-word;
+      @include detail-value;
     }
 
     &__actions {
       width: 100%;
       @include flex($align: center, $justify: flex-end);
       gap: space(2);
-      margin-top: auto;
     }
 
     &__action {
       min-width: 120px;
 
       &--reject {
-        color: var(--palette-error);
-        border-color: var(--palette-error);
+        @include button-outlined(error);
       }
 
       &--approve {
         background-color: var(--palette-success);
       }
     }
-  }
 
-  @include media-query(medium) {
-    .warranty-details-card {
+    @include media-query(medium) {
       &__content {
-        @include flex(row);
+        flex-direction: row;
         align-items: flex-start;
       }
 
@@ -262,20 +244,6 @@
 
       &__details {
         flex: 1;
-        min-width: 0;
-        align-self: stretch;
-      }
-
-      &__fields {
-        @include flex(row, $wrap: wrap, $align: flex-start);
-      }
-
-      &__field {
-        width: calc(50% - #{space(1)});
-
-        &--full {
-          width: 100%;
-        }
       }
     }
   }

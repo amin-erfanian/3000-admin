@@ -36,40 +36,14 @@
   const emit = defineEmits(['edit', 'delete']);
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .manage-actions {
     @include flex($align: center);
-    gap: space(1);
+    gap: space(2);
 
     &__button {
-      @include flex($align: center, $justify: center);
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      background: transparent;
-      color: var(--palette-primary);
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-
-      &:hover:not(:disabled) {
-        border-color: currentColor;
-        background: rgba(var(--palette-primary-rgb), 0.08);
-      }
-
-      &--danger {
-        color: var(--palette-error);
-
-        &:hover:not(:disabled) {
-          background: rgba(var(--palette-error-rgb), 0.08);
-        }
-      }
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
+      @include icon-button;
+      border-color: var(--palette-border-20);
     }
 
     &__icon {

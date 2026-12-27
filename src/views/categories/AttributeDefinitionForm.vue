@@ -311,53 +311,46 @@
   };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .definition-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 12px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
+    padding: space(4);
+    border: 1px solid var(--palette-border-20);
+    border-radius: $control-radius;
+    background-color: var(--palette-container-background);
+    @include stack(4);
   }
 
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
+    gap: space(4);
   }
 
   .field-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    min-width: 0;
+    @include stack(1.5);
   }
 
   .field-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-20);
   }
 
   .field-error {
-    font-size: 11px;
+    @include typography(body-small);
     color: var(--palette-error);
   }
 
   .field-hint {
-    font-size: 11px;
-    color: #92400e;
+    @include typography(body-small);
+    color: var(--palette-warning);
   }
 
   .field-value {
-    font-size: 13px;
-    color: #374151;
-    background: white;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 7px 10px;
+    @include field;
+    @include flex($align: center);
+    background-color: var(--palette-surface-variant);
   }
 
   .value-mono {
@@ -366,38 +359,19 @@
 
   input[type='text'],
   .type-select {
-    width: 100%;
-    padding: 7px 10px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 13px;
-    background: white;
+    @include native-select;
   }
 
-  input[type='text']::placeholder {
-    font-size: 11px;
-    color: #9ca3af;
-  }
-
-  input[type='text']:focus,
-  .type-select:focus {
-    outline: none;
-    border-color: #3b82f6;
-  }
-
+  // Lines up with the inputs of the row, below the line of their labels
   .checkboxes {
-    justify-content: flex-end;
-    padding-top: 20px;
-    gap: 8px;
+    min-height: 70px;
+    padding-top: space(7.5);
+    justify-content: center;
+    gap: space(1);
   }
 
   .checkbox-inline {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #374151;
-    cursor: pointer;
+    @include checkbox-label;
   }
 
   .autocomplete {
@@ -409,160 +383,109 @@
     top: 100%;
     right: 0;
     z-index: 30;
-    margin-top: 4px;
     width: 100%;
     min-width: 200px;
     max-height: 220px;
+    margin-top: space(1);
+    padding: space(1);
     overflow-y: auto;
-    background: white;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--palette-border-20);
+    border-radius: $control-radius;
+    background-color: var(--palette-surface);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .autocomplete-option {
-    padding: 10px 14px;
-    font-size: 13px;
+    padding: space(2) space(3);
+    border-radius: $radius-1x;
+    @include typography(body-medium);
     cursor: pointer;
-  }
 
-  .autocomplete-option:hover {
-    background: #f3f4f6;
+    &:hover {
+      background-color: var(--palette-surface-variant);
+    }
   }
 
   .options-row {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px;
-    background: white;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
+    padding: space(4);
+    border: 1px solid var(--palette-border-10);
+    border-radius: $control-radius;
+    background-color: var(--palette-surface);
+    @include stack(3);
   }
 
   .options-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    @include row(3, space-between);
   }
 
   .options-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
+    @include typography(body-medium);
+    font-weight: 700;
+    color: var(--palette-text-on-main-10);
   }
 
-  .options-source {
+  .type-select.options-source {
     width: auto;
-    min-width: 220px;
+    min-width: 240px;
+    max-width: 100%;
   }
 
   .options-bank-note {
-    font-size: 12px;
-    color: #1e40af;
-  }
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-30);
 
-  .options-bank-note a {
-    margin-inline-start: 6px;
-    color: #2563eb;
+    a {
+      margin-inline-start: space(1);
+      color: var(--palette-primary);
+    }
   }
 
   .options-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
+    @include row(2);
   }
 
   .option-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .option-item input {
-    width: 180px;
+    width: 220px;
+    @include flex($align: center);
+    gap: space(1);
   }
 
   .btn-option-remove {
-    width: 24px;
-    height: 24px;
-    border: none;
-    border-radius: 6px;
-    background: #fee2e2;
-    color: #991b1b;
-    font-size: 15px;
-    line-height: 1;
-    cursor: pointer;
+    @include inline-button(error);
   }
 
   .btn-add-option {
-    padding: 7px 12px;
-    border: 1px dashed #93c5fd;
-    border-radius: 6px;
-    background: #eff6ff;
-    color: #1e40af;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .btn-add-option:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    @include button;
+    @include button-outlined;
   }
 
   .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
+    @include flex($justify: flex-end, $align: center);
+    gap: space(2);
   }
 
   .row-error {
     margin-inline-end: auto;
-    color: #991b1b;
-    font-size: 13px;
+    @include typography(body-medium);
+    color: var(--palette-error);
   }
 
   .btn-primary,
   .btn-secondary {
-    height: 32px;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
+    @include button;
   }
 
   .btn-primary {
-    background: #3b82f6;
-    color: white;
-  }
-
-  .btn-primary:hover {
-    background: #2563eb;
-  }
-
-  .btn-primary:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
+    @include button-filled;
   }
 
   .btn-secondary {
-    background: #e5e7eb;
-    color: #374151;
+    @include button-neutral;
   }
 
-  .btn-secondary:hover {
-    background: #d1d5db;
-  }
-
-  @media (max-width: 760px) {
+  @media (max-width: 1100px) {
     .form-grid {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

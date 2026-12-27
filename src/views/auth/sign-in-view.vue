@@ -91,30 +91,24 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .sign-in {
-    height: 100%;
     width: 100%;
-    padding: space(6) space(8);
-    text-align: center;
+    @include stack(6);
 
     &__title {
-      padding-bottom: space(4);
-      color: var(--palette-text-on-main-20);
+      text-align: center;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-30);
     }
 
     &__form {
-      @include flex(column);
       width: 100%;
-      gap: space(3);
-      padding: space(5) 0;
+      @include stack(4);
     }
 
     &__submit {
-      margin-top: space(2);
       width: 100%;
-      border-radius: space(2);
-      cursor: pointer;
     }
   }
 </style>

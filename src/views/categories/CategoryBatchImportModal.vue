@@ -197,92 +197,62 @@
   };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
   .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
+    @include modal-overlay;
   }
 
   .modal {
-    background: white;
-    border-radius: 12px;
-    width: 90%;
-    max-width: 560px;
-    max-height: 90vh;
-    overflow: auto;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    @include modal-box(600px);
   }
 
   .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 1px solid #e5e7eb;
-  }
+    @include modal-header;
 
-  .modal-header h3 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 600;
+    h3 {
+      @include section-title;
+    }
   }
 
   .modal-body {
-    padding: 24px;
+    @include modal-body;
   }
 
   .btn-close {
-    background: none;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-    color: #6b7280;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .btn-close:hover {
-    color: #374151;
+    @include icon-button;
+    font-size: 24px;
   }
 
   .hint {
-    margin: 0 0 20px;
-    font-size: 14px;
-    color: #4b5563;
-    line-height: 1.8;
-  }
+    margin-bottom: space(6);
+    @include typography(body-medium);
+    color: var(--palette-text-on-main-20);
 
-  .hint p {
-    margin: 0 0 8px;
-  }
+    p {
+      margin-bottom: space(3);
+    }
 
-  .hint ul {
-    margin: 0;
-    padding-inline-start: 20px;
-  }
+    ul {
+      @include stack(2);
+      padding-inline-start: space(5);
+      list-style: disc;
 
-  .hint code {
-    direction: rtl;
-    text-align: right;
-    background: #f3f4f6;
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-size: 13px;
+      ul {
+        margin-top: space(1);
+        gap: space(1);
+      }
+    }
+
+    code {
+      padding: 0 space(1.5);
+      border-radius: $radius-1x;
+      background-color: var(--palette-surface-variant);
+      @include typography(body-small);
+    }
   }
 
   .actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    @include row(2, flex-end);
   }
 
   .file-input {
@@ -291,58 +261,29 @@
 
   .btn-primary,
   .btn-success {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 20px;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: background 0.2s;
+    @include button;
   }
 
   .btn-primary {
-    background: #3b82f6;
-  }
-
-  .btn-primary:hover {
-    background: #2563eb;
+    @include button-filled;
   }
 
   .btn-success {
-    background: #16a34a;
-  }
-
-  .btn-success:hover {
-    background: #15803d;
-  }
-
-  .btn-success:disabled {
-    background: #9ca3af;
-    cursor: not-allowed;
+    @include button-outlined;
   }
 
   .errors {
-    margin-top: 20px;
-    padding: 12px 16px;
-    background: #fee2e2;
-    color: #991b1b;
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.8;
-  }
+    margin-top: space(4);
+    @include notice(error);
 
-  .errors__title {
-    margin: 0 0 4px;
-    font-weight: 600;
-  }
+    &__title {
+      margin-bottom: space(1);
+      font-weight: 700;
+    }
 
-  .errors ul {
-    margin: 0;
-    padding-inline-start: 20px;
+    ul {
+      padding-inline-start: space(5);
+      list-style: disc;
+    }
   }
 </style>

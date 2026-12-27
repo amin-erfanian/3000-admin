@@ -295,80 +295,62 @@
   };
 </script>
 
-<style scoped lang="scss">
+<style lang="scss" scoped>
   .brand-details-card {
-    width: 100%;
-    padding: space(4);
-    border: 1px solid var(--palette-border-10);
-    border-radius: $radius-2x;
-    background: var(--palette-background);
-    @include flex(column);
-    gap: space(3);
+    @include card;
+
+    &__header {
+      @include row(2);
+    }
 
     &__manage {
       margin-inline-start: auto;
     }
 
-    &__header {
-      @include flex($justify: space-between, $align: center);
-      gap: space(2);
-    }
-
     &__title {
-      @include typography(title-medium);
+      @include typography(title-small);
       color: var(--palette-text-on-main-10);
-      margin: 0;
     }
 
     &__meta-id {
-      @include typography(label-medium);
-      color: var(--palette-text-on-main-30);
-      word-break: break-all;
+      @include typography(body-medium);
+      color: var(--palette-text-on-main-40);
+      word-break: break-word;
     }
 
     &__type {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
+      @include badge;
 
       &--create {
-        color: var(--palette-warning);
-        background: color-mix(in srgb, var(--palette-warning) 15%, transparent);
+        @include badge-tone(warning);
       }
 
       &--add-category {
-        color: var(--palette-primary);
-        background: color-mix(in srgb, var(--palette-primary) 12%, transparent);
+        @include badge-tone(primary);
       }
     }
 
     &__summary {
-      margin: 0;
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-30);
     }
 
     &__requests {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
-      margin-top: auto;
+      @include stack(2);
     }
 
     &__request {
       width: 100%;
-      @include flex($align: center, $justify: space-between, $wrap: wrap);
-      gap: space(2);
-      padding: space(2);
-      border: 1px dashed var(--palette-border-10);
-      border-radius: $radius-1x;
+      padding: space(3);
+      border: 1px solid var(--palette-border-10);
+      border-radius: $control-radius;
+      @include row(3, space-between);
     }
 
     &__request-info {
-      @include flex(column);
-      gap: space(1);
+      min-width: 0;
+      @include stack(1);
     }
 
     &__request-actions {
@@ -378,22 +360,19 @@
 
     &__content {
       width: 100%;
-      @include flex(column);
-      gap: space(3);
+      @include stack(4);
     }
 
     &__media {
-      width: 100%;
       flex: 0 0 auto;
     }
 
     &__logo {
-      width: 100%;
-      max-width: 280px;
-      height: 220px;
+      width: 160px;
+      height: 160px;
       border: 1px solid var(--palette-border-10);
-      border-radius: $radius-2x;
-      background: rgba(var(--palette-background-rgb), 0.5);
+      border-radius: $control-radius;
+      background-color: var(--palette-container-background);
       overflow: hidden;
       @include flex($justify: center, $align: center);
 
@@ -404,44 +383,33 @@
       }
 
       &--empty {
-        color: var(--palette-text-on-main-40);
         @include typography(body-small);
+        color: var(--palette-text-on-main-40);
       }
     }
 
     &__details {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
+      min-width: 0;
+      @include stack(4);
     }
 
+    // Fields stay one under another, so a long value only grows its own box
     &__fields {
       width: 100%;
-      @include flex(column);
-      gap: space(2);
-      flex: 1;
+      @include stack(2);
     }
 
     &__field {
-      width: 100%;
-      flex: none;
-      border: 1px solid var(--palette-border-10);
-      border-radius: $radius-1x;
-      padding: space(2);
-      @include flex(column);
-      gap: space(1);
-      background: rgba(var(--palette-background-rgb), 0.65);
+      @include detail-field;
     }
 
     &__label {
-      @include typography(label-small);
-      color: var(--palette-text-on-main-40);
+      @include detail-label;
     }
 
     &__value {
-      @include typography(body-medium);
-      color: var(--palette-text-on-main-20);
-      word-break: break-word;
+      @include detail-value;
 
       &--error {
         color: var(--palette-error);
@@ -452,40 +420,28 @@
       width: 100%;
       @include flex($align: center, $justify: flex-end);
       gap: space(2);
-      margin-top: auto;
     }
 
     &__action {
       min-width: 120px;
 
       &--reject {
-        color: var(--palette-error);
-        border-color: var(--palette-error);
+        @include button-outlined(error);
       }
 
       &--approve {
         background-color: var(--palette-success);
       }
     }
-  }
 
-  @include media-query(medium) {
-    .brand-details-card {
+    @include media-query(medium) {
       &__content {
-        @include flex(row);
+        flex-direction: row;
         align-items: flex-start;
       }
 
-      &__media {
-        width: 280px;
-        flex: 0 0 280px;
-      }
-
-      // Fields stay one under another (set above), so a long value only grows its own box
       &__details {
         flex: 1;
-        min-width: 0;
-        align-self: stretch;
       }
     }
   }

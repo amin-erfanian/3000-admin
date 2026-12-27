@@ -67,68 +67,47 @@
 <style lang="scss" scoped>
   .overlay {
     width: 100%;
-    margin: 0 auto;
+    padding: space(4);
   }
 
   .base-modal {
     position: relative;
-    border: 0;
+    max-width: 100%;
+    max-height: 90vh;
     margin: auto;
-    overflow-y: auto;
-    max-height: 100vh;
-    max-height: 80%;
-    @include flex(column);
-    transition: all 0.3s ease-in-out;
-    border-radius: $radius-5x;
+    border: none;
+    overflow: hidden;
+    @include flex(column, $align: stretch);
+    border-radius: $card-radius;
     color: var(--palette-text-on-main-20);
-    background-color: var(--palette-background);
-    width: 100%;
+    background-color: var(--palette-surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    transition: transform 0.2s ease;
 
     &__header {
-      width: 100%;
-      min-height: 60px;
-      padding: space(4) space(8);
-      border-bottom: 1px solid var(--palette-border-10);
-      @include flex($justify: space-between, $align: center);
+      @include modal-header;
     }
 
     &__header-title {
-      @include typography(title-small);
-      color: var(--palette-text-on-main-20);
-    }
-
-    &__header-close {
-      cursor: pointer;
-      fill: var(--palette-text-on-main-20);
+      @include section-title;
     }
 
     &__content {
-      width: 100%;
-      padding: space(6) space(5);
-      @include typography(body-large);
-      overflow: auto;
+      @include modal-body;
     }
 
     &__footer {
-      width: 100%;
-      gap: space(2);
-      padding: space(3);
-      @include flex(row, nowrap, center, center);
-      border-top: 1px solid var(--palette-container-background);
-      margin-top: auto;
+      @include modal-footer;
     }
   }
 
-  .modal-enter-from {
-    opacity: 0;
+  .modal-enter-active,
+  .modal-leave-active {
+    transition: opacity 0.2s ease;
   }
 
+  .modal-enter-from,
   .modal-leave-to {
     opacity: 0;
-  }
-
-  .modal-enter-from .base-modal,
-  .modal-leave-to .base-modal {
-    transform: scale(1.1);
   }
 </style>

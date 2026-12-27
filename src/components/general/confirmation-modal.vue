@@ -78,25 +78,26 @@
   .confirmation-modal {
     &__content {
       width: 100%;
-      min-width: 17rem;
-      margin-bottom: space(10);
-      @include flex(column);
-      gap: space(2);
+      margin-bottom: space(6);
+      @include stack(2);
+    }
+
+    &__title {
+      @include section-title;
     }
 
     &__hint {
-      @include typography(body-small);
+      @include typography(body-medium);
       color: var(--palette-text-on-main-30);
     }
 
     &__actions {
-      @include flex($justify: space-between, $align: center);
+      @include flex($align: center);
       gap: space(2);
-      color: var(--palette-text-on-minor-10);
     }
 
     &__cancel {
-      background-color: var(--palette-disabled);
+      @include button-neutral;
     }
 
     &__submit--normal {

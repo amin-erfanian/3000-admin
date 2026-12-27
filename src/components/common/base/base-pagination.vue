@@ -125,40 +125,27 @@
 
 <style lang="scss" scoped>
   .pagination {
-    @include flex($align: center, $justify: center);
-    gap: space(2);
-    margin-top: space(8);
+    @include row(1, center);
 
     &__btn {
-      @include typography(body-small);
-      padding: space(2) space(4);
-      border-radius: $radius-1x;
-      background: #d1e3ff;
-      color: var(--palette-text-primary);
-      border: 1px solid var(--palette-border);
-      cursor: pointer;
-      transition: 0.15s ease;
+      @include button;
+      @include button-neutral;
+      min-width: $control-height;
+      padding: 0 space(2);
 
-      &:hover:not(:disabled) {
-        background: var(--palette-primary);
-        color: #fff;
-      }
-
-      &:disabled {
-        opacity: 0.4;
+      &--active,
+      &--active:hover:not(:disabled) {
+        color: #ffffff;
+        border-color: var(--palette-primary);
+        background-color: var(--palette-primary);
         cursor: default;
       }
     }
 
-    &__btn--active {
-      background: var(--palette-primary);
-      color: #fff;
-      cursor: default;
-    }
-
     &__ellipsis {
-      padding: space(2) space(4);
-      opacity: 0.5;
+      min-width: $control-height;
+      text-align: center;
+      color: var(--palette-text-on-main-40);
     }
   }
 </style>
